@@ -146,8 +146,8 @@
                     Height="48"
                     FontSize="14"
                     Background="White"
-                    Foreground="#1E3A5F"
-                    BorderBrush="#E2E8F0"
+                    Foreground="#2563EB"
+                    BorderBrush="#2563EB"
                     BorderThickness="1"
                     Cursor="Hand">
                 <Button.Template>
@@ -165,7 +165,9 @@
             <Button Grid.Column="2"
                     Content="Зберегти"
                     Command="{Binding SaveCommand}"
-                    Style="{StaticResource MainButton}"/>
+                    Style="{StaticResource MainButton}"
+                    Background="#2563EB"/>
+            
         </Grid>
     </Grid>
 </Window>

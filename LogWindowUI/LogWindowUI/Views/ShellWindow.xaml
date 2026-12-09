@@ -17,29 +17,75 @@
             <BooleanToVisibilityConverter x:Key="BoolVis"/>
 
             <Style x:Key="NavButton" TargetType="Button">
-                <Setter Property="Margin" Value="0,4"/>
+                <Setter Property="Margin" Value="0,3"/>
                 <Setter Property="Cursor" Value="Hand"/>
                 <Setter Property="Background" Value="Transparent"/>
-                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="BorderBrush" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="1"/>
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="Button">
-                            <Border x:Name="Bg" CornerRadius="8"
-                                    Background="{TemplateBinding Background}"
-                                    Padding="12,10">
+                            <Border Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="10"
+                                    Padding="8,7">
                                 <ContentPresenter/>
                             </Border>
-                            <ControlTemplate.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="Bg" Property="Background" Value="#1E3A5F"/>
-                                </Trigger>
-                            </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>
                 </Setter>
                 <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="#182133"/>
+                    </Trigger>
                     <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True">
-                        <Setter Property="Background" Value="#2A4D7A"/>
+                        <Setter Property="Background" Value="#1D2536"/>
+                        <Setter Property="BorderBrush" Value="#2D374B"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="NavIconBadgeStyle" TargetType="Border">
+                <Setter Property="Width" Value="28"/>
+                <Setter Property="Height" Value="28"/>
+                <Setter Property="CornerRadius" Value="7"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Margin" Value="0,0,10,0"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
+                        <Setter Property="Background" Value="#2563EB"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="NavIconPathStyle" TargetType="Path">
+                <Setter Property="Stroke" Value="#94A3B8"/>
+                <Setter Property="StrokeThickness" Value="1.6"/>
+                <Setter Property="StrokeStartLineCap" Value="Round"/>
+                <Setter Property="StrokeEndLineCap" Value="Round"/>
+                <Setter Property="StrokeLineJoin" Value="Round"/>
+                <Setter Property="Width" Value="15"/>
+                <Setter Property="Height" Value="15"/>
+                <Setter Property="Stretch" Value="Uniform"/>
+                <Setter Property="HorizontalAlignment" Value="Center"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
+                        <Setter Property="Stroke" Value="White"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="NavLabelStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="#CBD5E1"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="FontWeight" Value="Medium"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=Button}}" Value="True">
+                        <Setter Property="Foreground" Value="#60A5FA"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
                     </DataTrigger>
                 </Style.Triggers>
             </Style>
@@ -76,12 +122,26 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <StackPanel Grid.Row="0" Margin="20,24,20,24">
-                    <TextBlock Text="🐐 GOAT Store" Foreground="White"
-                               FontSize="18" FontWeight="Bold"/>
-                    <TextBlock Text="{Binding StoreName}" Foreground="#8B92A1"
-                               FontSize="12" Margin="0,2,0,0"/>
-                </StackPanel>
+                <Grid Grid.Row="0" Margin="16,22,16,24">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Background="#2563EB" CornerRadius="9"
+                            Width="36" Height="36" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Text="🐐" Foreground="White" FontSize="17" FontWeight="Normal"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="GOAT Store" Foreground="White"
+                                   FontSize="16" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding StoreName}" Foreground="#8B92A1"
+                                   FontSize="12" Margin="0,2,0,0"
+                                   TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                </Grid>
 
                 <StackPanel Grid.Row="1" Margin="12,0">
 
@@ -90,10 +150,11 @@
                             Visibility="{Binding IsAdmin, Converter={StaticResource BoolVis}}"
                             Style="{StaticResource NavButton}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="📦" FontSize="18" VerticalAlignment="Center"/>
-                            <TextBlock Text="Склад" Foreground="White" FontSize="14"
-                                       FontWeight="SemiBold" Margin="10,0,0,0"
-                                       VerticalAlignment="Center"/>
+                            <Border Style="{StaticResource NavIconBadgeStyle}">
+                                <Path Data="M12,3 L20,7.5 V16.5 L12,21 L4,16.5 V7.5 Z M12,12 L20,7.5 M12,12 L4,7.5 M12,12 V21"
+                                      Style="{StaticResource NavIconPathStyle}"/>
+                            </Border>
+                            <TextBlock Text="Склад" Style="{StaticResource NavLabelStyle}"/>
                         </StackPanel>
                     </Button>
 
@@ -101,10 +162,11 @@
                             Tag="{Binding IsPosActive}"
                             Style="{StaticResource NavButton}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="🛒" FontSize="18" VerticalAlignment="Center"/>
-                            <TextBlock Text="Каса" Foreground="White" FontSize="14"
-                                       FontWeight="SemiBold" Margin="10,0,0,0"
-                                       VerticalAlignment="Center"/>
+                            <Border Style="{StaticResource NavIconBadgeStyle}">
+                                <Path Data="M3,4 H5.5 L7.5,14 H17.5 L20,7 H6.5 M9,18.5 A1.2,1.2 0 1 1 6.6,18.5 A1.2,1.2 0 1 1 9,18.5 M18,18.5 A1.2,1.2 0 1 1 15.6,18.5 A1.2,1.2 0 1 1 18,18.5"
+                                      Style="{StaticResource NavIconPathStyle}"/>
+                            </Border>
+                            <TextBlock Text="Каса" Style="{StaticResource NavLabelStyle}"/>
                         </StackPanel>
                     </Button>
 
@@ -112,10 +174,11 @@
                             Tag="{Binding IsReturnsActive}"
                             Style="{StaticResource NavButton}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="↩️" FontSize="18" VerticalAlignment="Center"/>
-                            <TextBlock Text="Повернення" Foreground="White" FontSize="14"
-                                       FontWeight="SemiBold" Margin="10,0,0,0"
-                                       VerticalAlignment="Center"/>
+                            <Border Style="{StaticResource NavIconBadgeStyle}">
+                                <Path Data="M8,13 L4,9 L8,5 M4,9 H14.5 C17.5,9 20,11.5 20,14.5 C20,17.5 17.5,20 14.5,20 H10"
+                                      Style="{StaticResource NavIconPathStyle}"/>
+                            </Border>
+                            <TextBlock Text="Повернення" Style="{StaticResource NavLabelStyle}"/>
                         </StackPanel>
                     </Button>
 
@@ -124,16 +187,18 @@
                             Visibility="{Binding IsAdmin, Converter={StaticResource BoolVis}}"
                             Style="{StaticResource NavButton}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="📊" FontSize="18" VerticalAlignment="Center"/>
-                            <TextBlock Text="Аналітика" Foreground="White" FontSize="14"
-                                       FontWeight="SemiBold" Margin="10,0,0,0"
-                                       VerticalAlignment="Center"/>
+                            <Border Style="{StaticResource NavIconBadgeStyle}">
+                                <Path Data="M4,19 H20 M7,19 V13 M12,19 V8 M17,19 V5"
+                                      Style="{StaticResource NavIconPathStyle}"/>
+                            </Border>
+                            <TextBlock Text="Аналітика" Style="{StaticResource NavLabelStyle}"/>
                         </StackPanel>
                     </Button>
 
                 </StackPanel>
 
-                <Border Grid.Row="2" Margin="12,0,12,20" Background="#1E3A5F"
+                <Border Grid.Row="2" Margin="12,0,12,20" Background="#161E2E"
+                        BorderBrush="#263145" BorderThickness="1"
                         CornerRadius="10" Padding="12">
                     <StackPanel>
                         <TextBlock Text="{Binding UserEmail}" Foreground="White"
@@ -142,7 +207,7 @@
                         <TextBlock Text="{Binding UserRole}" Foreground="#8B92A1"
                                    FontSize="11" Margin="0,2,0,0"/>
                         <Button Content="Вийти" Command="{Binding LogoutCommand}"
-                                Margin="0,8,0,0" Height="28" FontSize="12"
+                                Margin="0,10,0,0" Height="28" FontSize="12"
                                 Background="Transparent" Foreground="#FCA5A5"
                                 BorderBrush="#EF4444" BorderThickness="1"
                                 Cursor="Hand">
