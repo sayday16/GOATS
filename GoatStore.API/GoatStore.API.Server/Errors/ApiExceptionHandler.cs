@@ -8,6 +8,7 @@ namespace GoatStore.API.Server.Errors
     {
         public const string DatabaseUnavailableMessage = "База даних тимчасово недоступна. Спробуйте ще раз за хвилину.";
         public const string UnexpectedErrorMessage = "На сервері сталася помилка. Спробуйте ще раз.";
+        public const string BadRequestMessage = "Запит має некоректні дані. Перевірте введені значення.";
 
         private static readonly string[] UnavailableSqlStatePrefixes = ["08", "53", "57P"];
 
@@ -20,6 +21,14 @@ namespace GoatStore.API.Server.Errors
 
         public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
         {
+            if (exception is BadHttpRequestException badRequest)
+            {
+                _logger.LogWarning("Bad request: {Reason}", badRequest.Message);
+                httpContext.Response.StatusCode = badRequest.StatusCode;
+                await httpContext.Response.WriteAsJsonAsync(new { isSuccess = false, message = BadRequestMessage }, cancellationToken);
+                return true;
+            }
+
             var databaseUnavailable = IsDatabaseUnavailable(exception);
 
             _logger.LogError(exception, databaseUnavailable ? "Database is unavailable" : "Unhandled exception");
