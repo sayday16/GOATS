@@ -7,6 +7,7 @@ using GoatStore.Core.DTOs;
 using GoatStore.Core.Interfaces;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 using Xunit;
 
@@ -36,11 +37,16 @@ public class ErrorHandlingTests : IClassFixture<TestApplicationFactory>
         public Task<ProductResponseDto> DeleteAsync(Guid storeId, Guid productId, CancellationToken cancellationToken = default) => throw exception;
     }
 
-    private async Task<HttpResponseMessage> GetProductsWhenServiceThrowsAsync(Exception exception)
+    private async Task<HttpResponseMessage> GetProductsWhenServiceThrowsAsync(Exception exception, CapturingLoggerProvider? logs = null)
     {
         var client = _factory
-            .WithWebHostBuilder(builder => builder.ConfigureServices(services =>
-                services.AddScoped<IProductService>(_ => new ThrowingProductService(exception))))
+            .WithWebHostBuilder(builder =>
+            {
+                builder.ConfigureServices(services =>
+                    services.AddScoped<IProductService>(_ => new ThrowingProductService(exception)));
+                if (logs is not null)
+                    builder.ConfigureLogging(logging => logging.AddProvider(logs));
+            })
             .CreateClient();
 
         var token = await client.RegisterAndLoginAsync(ApiTestHelpers.UniqueEmail("owner"), ApiTestHelpers.OwnerRole, ApiTestHelpers.UniqueStoreName());
@@ -89,6 +95,33 @@ public class ErrorHandlingTests : IClassFixture<TestApplicationFactory>
         var response = await GetProductsWhenServiceThrowsAsync(new InvalidOperationException("secret internal detail"));
 
         Assert.DoesNotContain("secret internal detail", await response.Content.ReadAsStringAsync());
+    }
+
+    private const string RequestLogCategory = "Serilog.AspNetCore.RequestLoggingMiddleware";
+
+    private async Task<IReadOnlyList<LogEntry>> ErrorsLoggedForAsync(Exception exception)
+    {
+        var logs = new CapturingLoggerProvider();
+        await GetProductsWhenServiceThrowsAsync(exception, logs);
+        return logs.Entries
+            .Where(e => e.Level >= LogLevel.Error && e.Category != RequestLogCategory)
+            .ToList();
+    }
+
+    [Fact]
+    public async Task GetProducts_DatabaseUnavailable_LogsErrorOnce()
+    {
+        var errors = await ErrorsLoggedForAsync(new NpgsqlException("Connection refused"));
+
+        Assert.Single(errors);
+    }
+
+    [Fact]
+    public async Task GetProducts_DatabaseUnavailable_LogsErrorFromApiExceptionHandler()
+    {
+        var errors = await ErrorsLoggedForAsync(new NpgsqlException("Connection refused"));
+
+        Assert.All(errors, e => Assert.Equal(typeof(ApiExceptionHandler).FullName, e.Category));
     }
 
     public static TheoryData<Exception> UnavailableExceptions => new()
