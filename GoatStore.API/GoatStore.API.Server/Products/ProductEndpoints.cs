@@ -31,16 +31,6 @@ namespace GoatStore.API.Server.Products
                     ? ToHttpResult(await productService.GetAsync(storeId, id, cancellationToken))
                     : Results.Unauthorized());
 
-            products.MapPost("/{id:guid}/sell", async (Guid id, ClaimsPrincipal user, IProductService productService, AuditLog audit, CancellationToken cancellationToken) =>
-            {
-                if (!TryGetStoreId(user, out var storeId))
-                    return Results.Unauthorized();
-
-                var result = await productService.SellAsync(storeId, id, cancellationToken);
-                audit.Product("sold", user, id, result);
-                return ToHttpResult(result);
-            });
-
             products.MapPost("/", async (SaveProductRequestDto request, ClaimsPrincipal user, IProductService productService, AuditLog audit, CancellationToken cancellationToken) =>
                 {
                     if (!TryGetStoreId(user, out var storeId))

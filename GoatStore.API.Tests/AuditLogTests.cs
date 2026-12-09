@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Net.Http.Json;
 using GoatStore.API.Server.Logging;
 using Microsoft.AspNetCore.Hosting;
@@ -19,33 +18,10 @@ public class AuditLogTests : IClassFixture<TestApplicationFactory>
         _factory = factory;
     }
 
-    private sealed record Entry(LogLevel Level, string Category, string Message);
-
-    private sealed class CapturingLoggerProvider : ILoggerProvider
-    {
-        public ConcurrentQueue<Entry> Entries { get; } = new();
-
-        public ILogger CreateLogger(string categoryName) => new CapturingLogger(categoryName, Entries);
-
-        public void Dispose()
-        {
-        }
-
-        private sealed class CapturingLogger(string category, ConcurrentQueue<Entry> entries) : ILogger
-        {
-            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
-
-            public bool IsEnabled(LogLevel logLevel) => true;
-
-            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
-                entries.Enqueue(new Entry(logLevel, category, formatter(state, exception)));
-        }
-    }
-
     private HttpClient CreateClient() =>
         _factory.WithWebHostBuilder(builder => builder.ConfigureLogging(logging => logging.AddProvider(_logs))).CreateClient();
 
-    private IEnumerable<Entry> AuditEntries() => _logs.Entries.Where(e => e.Category == AuditCategory);
+    private IEnumerable<LogEntry> AuditEntries() => _logs.Entries.Where(e => e.Category == AuditCategory);
 
     private string AllMessages() => string.Join(Environment.NewLine, _logs.Entries.Select(e => e.Message));
 

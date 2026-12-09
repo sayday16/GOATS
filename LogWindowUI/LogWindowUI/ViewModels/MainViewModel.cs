@@ -511,7 +511,7 @@ namespace LogWindowUI.ViewModels
                     : TotalPayableText;
                 string paymentMethod = IsCardPayment ? "Картка" : "Готівка";
 
-                ReceiptNumber = $"Чек #{saleNumber}";
+                ReceiptNumber = $"Новий чек · попередній #{saleNumber}";
                 _availableProductsLoad = null;
                 CartItems.Clear();
                 Discount = 0m;
