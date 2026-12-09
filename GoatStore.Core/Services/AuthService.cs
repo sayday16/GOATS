@@ -151,7 +151,7 @@ namespace GoatStore.Core.Services
 
         private static string? ValidateRegistration(RegisterRequestDto request, string email, string storeName)
         {
-            if (email.Length == 0 || email.Length > MaxEmailLength || !EmailValidator.IsValid(email))
+            if (email.Length == 0 || email.Length > MaxEmailLength || !EmailValidator.IsValid(email) || !HasDomainWithDot(email))
                 return "Вкажіть коректний Email.";
 
             if (string.IsNullOrEmpty(request.Password) || request.Password.Length < MinPasswordLength)
@@ -170,6 +170,12 @@ namespace GoatStore.Core.Services
                 return $"Назва магазину занадто довга (максимум {MaxStoreNameLength} символів).";
 
             return null;
+        }
+
+        private static bool HasDomainWithDot(string email)
+        {
+            var domain = email[(email.LastIndexOf('@') + 1)..];
+            return domain.Contains('.') && !domain.StartsWith('.') && !domain.EndsWith('.') && !domain.Contains("..");
         }
 
         private static string NormalizeEmail(string? email) =>
