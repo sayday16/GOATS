@@ -101,29 +101,6 @@ namespace GoatStore.Core.Tests
             return CreateService().UpdateAsync(store.Id, product.Id, ValidRequest("   "));
         }
 
-        private Task<ProductResponseDto> SellInStockProductAsync()
-        {
-            var store = _db.AddStore();
-            var product = _db.AddProduct(store.Id);
-            return CreateService().SellAsync(store.Id, product.Id);
-        }
-
-        private async Task<ProductResponseDto> SellTwiceAsync()
-        {
-            var store = _db.AddStore();
-            var product = _db.AddProduct(store.Id);
-            await CreateService().SellAsync(store.Id, product.Id);
-            return await CreateService().SellAsync(store.Id, product.Id);
-        }
-
-        private Task<ProductResponseDto> SellForeignProductAsync()
-        {
-            var store = _db.AddStore("Store A");
-            var otherStore = _db.AddStore("Store B");
-            var foreign = _db.AddProduct(otherStore.Id);
-            return CreateService().SellAsync(store.Id, foreign.Id);
-        }
-
         private Task<ProductResponseDto> DeleteProductAsync(ProductStatus status)
         {
             var store = _db.AddStore();
@@ -564,70 +541,6 @@ namespace GoatStore.Core.Tests
             await UpdateWithInvalidTitleAsync();
 
             Assert.Equal("Old Title", Query(c => c.Products.Single().Title));
-        }
-
-        [Fact]
-        public async Task SellAsync_InStockProduct_ReturnsSuccess()
-        {
-            var result = await SellInStockProductAsync();
-
-            Assert.True(result.IsSuccess);
-        }
-
-        [Fact]
-        public async Task SellAsync_InStockProduct_ReturnsSoldStatus()
-        {
-            var result = await SellInStockProductAsync();
-
-            Assert.Equal(ProductStatus.Sold, result.Product?.Status);
-        }
-
-        [Fact]
-        public async Task SellAsync_InStockProduct_SavesSoldStatus()
-        {
-            await SellInStockProductAsync();
-
-            Assert.Equal(ProductStatus.Sold, Query(c => c.Products.Single().Status));
-        }
-
-        [Fact]
-        public async Task SellAsync_InStockProduct_SavesCurrentTimeAsSoldDate()
-        {
-            await SellInStockProductAsync();
-
-            Assert.Equal(Now.UtcDateTime, Query(c => c.Products.Single().SoldDate));
-        }
-
-        [Fact]
-        public async Task SellAsync_AlreadySold_ReturnsConflict()
-        {
-            var secondSale = await SellTwiceAsync();
-
-            Assert.Equal(ProductError.Conflict, secondSale.Error);
-        }
-
-        [Fact]
-        public async Task SellAsync_AlreadySold_KeepsOriginalSoldDate()
-        {
-            await SellTwiceAsync();
-
-            Assert.Equal(Now.UtcDateTime, Query(c => c.Products.Single().SoldDate));
-        }
-
-        [Fact]
-        public async Task SellAsync_ProductFromOtherStore_ReturnsNotFound()
-        {
-            var result = await SellForeignProductAsync();
-
-            Assert.Equal(ProductError.NotFound, result.Error);
-        }
-
-        [Fact]
-        public async Task SellAsync_ProductFromOtherStore_DoesNotSellIt()
-        {
-            await SellForeignProductAsync();
-
-            Assert.Equal(ProductStatus.InStock, Query(c => c.Products.Single().Status));
         }
 
         [Fact]

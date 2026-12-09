@@ -33,7 +33,6 @@ public class ErrorHandlingTests : IClassFixture<TestApplicationFactory>
         public Task<ProductResponseDto> GetAsync(Guid storeId, Guid productId, CancellationToken cancellationToken = default) => throw exception;
         public Task<ProductResponseDto> CreateAsync(Guid storeId, SaveProductRequestDto request, CancellationToken cancellationToken = default) => throw exception;
         public Task<ProductResponseDto> UpdateAsync(Guid storeId, Guid productId, SaveProductRequestDto request, CancellationToken cancellationToken = default) => throw exception;
-        public Task<ProductResponseDto> SellAsync(Guid storeId, Guid productId, CancellationToken cancellationToken = default) => throw exception;
         public Task<ProductResponseDto> DeleteAsync(Guid storeId, Guid productId, CancellationToken cancellationToken = default) => throw exception;
     }
 

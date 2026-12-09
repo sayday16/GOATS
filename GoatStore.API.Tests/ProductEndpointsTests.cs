@@ -138,18 +138,4 @@ public class ProductEndpointsTests : IClassFixture<TestApplicationFactory>
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
-
-    [Fact]
-    public async Task SellProduct_Twice_ReturnsConflict()
-    {
-        var token = await _client.RegisterAndLoginAsync(ApiTestHelpers.UniqueEmail("owner"), ApiTestHelpers.OwnerRole, ApiTestHelpers.UniqueStoreName());
-        _client.UseToken(token);
-        var productId = await _client.CreateProductAsync();
-
-        var firstSale = await _client.PostAsync($"/api/products/{productId}/sell", null);
-        var secondSale = await _client.PostAsync($"/api/products/{productId}/sell", null);
-
-        Assert.Equal(HttpStatusCode.OK, firstSale.StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, secondSale.StatusCode);
-    }
 }

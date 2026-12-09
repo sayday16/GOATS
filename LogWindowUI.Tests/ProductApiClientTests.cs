@@ -107,26 +107,6 @@ namespace LogWindowUI.Tests
         }
 
         [Fact]
-        public async Task SellAsync_PostsToSellEndpoint()
-        {
-            var handler = Returns(HttpStatusCode.OK, new ProductResponseDto { IsSuccess = true, Message = "Товар продано." });
-
-            await CreateClient(handler).SellAsync(ProductId);
-
-            Assert.Equal($"POST /api/products/{ProductId}/sell", SentRequest(handler));
-        }
-
-        [Fact]
-        public async Task SellAsync_AlreadySold_ReturnsServerMessage()
-        {
-            var handler = Returns(HttpStatusCode.Conflict, new ProductResponseDto { Message = "Цей товар уже продано." });
-
-            var result = await CreateClient(handler).SellAsync(ProductId);
-
-            Assert.Equal("Цей товар уже продано.", result.Message);
-        }
-
-        [Fact]
         public async Task DeleteAsync_ForbiddenWithoutBody_ReturnsRightsMessage()
         {
             var handler = Returns(HttpStatusCode.Forbidden);

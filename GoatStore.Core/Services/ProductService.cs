@@ -153,24 +153,6 @@ namespace GoatStore.Core.Services
             return Success(saved!, "Товар оновлено.");
         }
 
-        public async Task<ProductResponseDto> SellAsync(
-            Guid storeId, Guid productId, CancellationToken cancellationToken = default)
-        {
-            var soldAt = _timeProvider.GetUtcNow().UtcDateTime;
-
-            await using var transaction = await _context.Database.BeginTransactionAsync(cancellationToken);
-            var taken = await StockUpdates.TryTakeAsync(_context, storeId, productId, 1, soldAt, cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-
-            var product = await FindAsync(storeId, productId, tracking: false, cancellationToken);
-            if (product is null)
-                return NotFound();
-
-            return taken
-                ? Success(product, "Товар продано.")
-                : Fail(ProductError.Conflict, "Цей товар уже продано.");
-        }
-
         public async Task<ProductResponseDto> DeleteAsync(
             Guid storeId, Guid productId, CancellationToken cancellationToken = default)
         {

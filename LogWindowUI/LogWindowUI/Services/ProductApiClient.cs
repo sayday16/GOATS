@@ -12,7 +12,6 @@ namespace LogWindowUI.Services
         Task<ProductResponseDto> GetAsync(Guid productId, CancellationToken cancellationToken = default);
         Task<ProductResponseDto> CreateAsync(SaveProductRequestDto request, CancellationToken cancellationToken = default);
         Task<ProductResponseDto> UpdateAsync(Guid productId, SaveProductRequestDto request, CancellationToken cancellationToken = default);
-        Task<ProductResponseDto> SellAsync(Guid productId, CancellationToken cancellationToken = default);
         Task<ProductResponseDto> DeleteAsync(Guid productId, CancellationToken cancellationToken = default);
     }
 
@@ -60,12 +59,6 @@ namespace LogWindowUI.Services
             Guid productId, SaveProductRequestDto request, CancellationToken cancellationToken = default)
         {
             using var response = await _httpClient.PutAsJsonAsync($"{BasePath}/{productId}", request, cancellationToken);
-            return await ReadAsync(response, cancellationToken);
-        }
-
-        public async Task<ProductResponseDto> SellAsync(Guid productId, CancellationToken cancellationToken = default)
-        {
-            using var response = await _httpClient.PostAsync($"{BasePath}/{productId}/sell", null, cancellationToken);
             return await ReadAsync(response, cancellationToken);
         }
 

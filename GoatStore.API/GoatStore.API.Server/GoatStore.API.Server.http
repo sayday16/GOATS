@@ -96,10 +96,6 @@ Content-Type: application/json
 }
 
 ###
-POST {{HostAddress}}/api/products/{{createProduct.response.body.$.product.id}}/sell
-Authorization: Bearer {{login.response.body.$.accessToken}}
-
-###
 DELETE {{HostAddress}}/api/products/{{createProduct.response.body.$.product.id}}
 Authorization: Bearer {{login.response.body.$.accessToken}}
 
