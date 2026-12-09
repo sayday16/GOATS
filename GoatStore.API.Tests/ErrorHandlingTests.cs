@@ -124,6 +124,33 @@ public class ErrorHandlingTests : IClassFixture<TestApplicationFactory>
         Assert.All(errors, e => Assert.Equal(typeof(ApiExceptionHandler).FullName, e.Category));
     }
 
+    private async Task<HttpResponseMessage> PostSaleWithInvalidProductIdAsync()
+    {
+        var client = _factory.CreateClient();
+        var token = await client.RegisterAndLoginAsync(ApiTestHelpers.UniqueEmail("owner"), ApiTestHelpers.OwnerRole, ApiTestHelpers.UniqueStoreName());
+        client.UseToken(token);
+        return await client.PostAsync("/api/sales", new StringContent(
+            "{\"items\":[{\"productId\":\"\",\"quantity\":1}],\"paymentMethod\":0,\"discount\":0}",
+            System.Text.Encoding.UTF8,
+            "application/json"));
+    }
+
+    [Fact]
+    public async Task PostSale_InvalidJsonValue_ReturnsBadRequest()
+    {
+        var response = await PostSaleWithInvalidProductIdAsync();
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task PostSale_InvalidJsonValue_ReturnsReadableMessage()
+    {
+        var response = await PostSaleWithInvalidProductIdAsync();
+
+        Assert.Equal(ApiExceptionHandler.BadRequestMessage, await MessageOf(response));
+    }
+
     public static TheoryData<Exception> UnavailableExceptions => new()
     {
         new NpgsqlException("Connection refused"),
