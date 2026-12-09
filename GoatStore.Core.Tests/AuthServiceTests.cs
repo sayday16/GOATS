@@ -315,7 +315,11 @@ namespace GoatStore.Core.Tests
         {
             "",
             "not-an-email",
-            new string('a', 250) + "@test.com"
+            new string('a', 250) + "@test.com",
+            "owner@gmail",
+            "owner@gmail.",
+            "owner@.com",
+            "owner@gmail..com"
         };
 
         [Theory]
@@ -325,6 +329,16 @@ namespace GoatStore.Core.Tests
             var result = await CreateService().RegisterAsync(AdminRequest(email: email));
 
             Assert.Equal(AuthError.Validation, result.Error);
+        }
+
+        [Theory]
+        [InlineData("owner@gmail.com")]
+        [InlineData("seller@mail.example.com.ua")]
+        public async Task RegisterAsync_EmailWithDomainDot_Succeeds(string email)
+        {
+            var result = await CreateService().RegisterAsync(AdminRequest(email: email));
+
+            Assert.True(result.IsSuccess);
         }
 
         [Theory]
