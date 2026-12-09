@@ -30,6 +30,31 @@ namespace LogWindowUI.Tests
             Assert.Equal(25000m, vm.MonthNetProfit);
         }
 
+        [Theory]
+        [InlineData(-2, true)]
+        [InlineData(0, false)]
+        [InlineData(1500, false)]
+        public void Constructor_NetProfitSign_SetsIsNetProfitNegative(int netProfit, bool expected)
+        {
+            _reportApi.Summary = new ReportSummaryDto { MonthNetProfit = netProfit };
+
+            var vm = new AnalyticsViewModel(_reportApi);
+
+            Assert.Equal(expected, vm.IsNetProfitNegative);
+        }
+
+        [Fact]
+        public void MonthNetProfit_Changed_RaisesIsNetProfitNegativeChanged()
+        {
+            var vm = new AnalyticsViewModel(_reportApi);
+            var raised = new List<string?>();
+            vm.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
+
+            vm.MonthNetProfit = -5m;
+
+            Assert.Contains(nameof(AnalyticsViewModel.IsNetProfitNegative), raised);
+        }
+
         [Fact]
         public void Constructor_SetsMonthReceiptsCount()
         {

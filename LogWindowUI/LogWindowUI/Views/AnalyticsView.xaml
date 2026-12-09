@@ -174,7 +174,18 @@
                                 </Border>
                             </Grid>
                             <TextBlock Text="{Binding MonthNetProfit, StringFormat={}{0:N2} ₴}"
-                                       FontSize="20" FontWeight="Bold" Foreground="#10B981" Margin="0,8,0,0"/>
+                                       FontSize="20" FontWeight="Bold" Margin="0,8,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#10B981"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsNetProfitNegative}" Value="True">
+                                                <Setter Property="Foreground" Value="#DC2626"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                         </StackPanel>
                     </Border>
 

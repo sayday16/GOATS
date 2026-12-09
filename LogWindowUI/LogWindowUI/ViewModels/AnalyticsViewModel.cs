@@ -37,8 +37,10 @@ namespace LogWindowUI.ViewModels
         public decimal MonthNetProfit
         {
             get => _monthNetProfit;
-            set { _monthNetProfit = value; OnPropertyChanged(); }
+            set { _monthNetProfit = value; OnPropertyChanged(); OnPropertyChanged(nameof(IsNetProfitNegative)); }
         }
+
+        public bool IsNetProfitNegative => MonthNetProfit < 0;
 
         public int MonthReceiptsCount
         {
