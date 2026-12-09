@@ -74,63 +74,137 @@ LogWindowUI (WPF, MVVM)  --HTTP + JWT-->  GoatStore.API.Server (ASP.NET Core Min
 * JWT, BCrypt, Serilog.
 * xUnit, coverlet, GitHub Actions.
 
-## Локальний запуск
+## Як запустити проєкт на своєму комп'ютері
 
-Потрібні: Windows, [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), Visual Studio 2022 (необов'язково).
+Інструкція для будь-кого, хто хоче подивитися програму в себе: на чистому комп'ютері з порожньою базою. Займає 15-20 хвилин. Усі команди виконуються в **PowerShell**: Пуск → введіть «PowerShell» → Enter.
 
-### Крок 1. Отримайте рядок підключення до бази (один раз)
+### Що встановити заздалегідь
 
-Наша база даних живе в Supabase. Щоб API міг до неї достукатися, йому потрібен **рядок підключення**: «адреса з ключем» до бази в одному рядку. Виглядає він так:
+| Програма | Навіщо | Де взяти |
+|---|---|---|
+| Windows 10 або 11 | Клієнт написано на WPF, він працює лише у Windows | |
+| .NET 8 SDK | Зібрати й запустити проєкт | [dotnet.microsoft.com/download/dotnet/8.0](https://dotnet.microsoft.com/download/dotnet/8.0) |
+| PostgreSQL 14 або новіший (перевірено на 18) | База даних | [postgresql.org/download/windows](https://www.postgresql.org/download/windows/) |
+| Git | Завантажити код | [git-scm.com/download/win](https://git-scm.com/download/win) |
+| Visual Studio 2022 (необов'язково) | Зручніше запускати кнопкою F5 | [visualstudio.microsoft.com](https://visualstudio.microsoft.com/) |
 
-```
-Host=<сервер>.pooler.supabase.com;Port=5432;Database=postgres;Username=<логін>;Password=<пароль>;SSL Mode=Require;Trust Server Certificate=true
-```
+Під час встановлення PostgreSQL майстер попросить задати пароль для користувача `postgres`. **Запам'ятайте його**, він знадобиться один раз на кроці 2. Решту параметрів (порт `5432`) лишайте за замовчуванням.
 
-У ньому є адреса сервера, логін і **пароль від бази**. Хто має цей рядок, той може читати, змінювати й видаляти всі наші дані. Тому в репозиторії його немає, і в спільні чати його теж не кидаємо.
+Перевірити, що .NET встановився (має показати версію `8.0.x`):
 
-Де його взяти:
-- **Попросіть у того, хто керує базою** (Ігор) або в будь-кого з команди, у кого вже все працює. Нехай надішле **особистим повідомленням**.
-- **Або візьміть самі в Supabase**, якщо маєте доступ до проєкту: кнопка **Connect** → рядок підключення для .NET → підставте пароль бази.
-
-### Крок 2. Збережіть рядок у себе на комп'ютері (один раз)
-
-Відкрийте термінал у корені репозиторію і виконайте команду, вставивши свій рядок замість `<рядок підключення>` (у лапках):
-
-```bash
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<рядок підключення>" --project GoatStore.API/GoatStore.API.Server
+```powershell
+dotnet --list-sdks
 ```
 
-Рядок збережеться в **user-secrets**: це маленький файл із секретами у вашому профілі Windows (`%APPDATA%\Microsoft\UserSecrets\...`). Він лежить поза репозиторієм, тож у Git ніколи не потрапить, і в кожного учасника він свій. Повторювати команду треба, лише якщо зміниться пароль від бази.
+### Крок 1. Завантажте код
 
-Більше нічого налаштовувати не треба: ключ для підпису JWT-токенів для розробки вже лежить у `appsettings.Development.json`.
+```powershell
+git clone https://github.com/sayday16/GOATS.git
+```
+```powershell
+cd GOATS
+```
 
-> Якщо API при старті падає з помилкою «Не задано ConnectionStrings:DefaultConnection», значить крок 2 не виконано. Перевірити, що секрет збережено: `dotnet user-secrets list --project GoatStore.API/GoatStore.API.Server`.
+Усі наступні команди виконуйте з цієї папки `GOATS`.
 
-### Крок 3. Запуск
+### Крок 2. Створіть базу даних
 
-WPF-застосунок сам до бази не ходить, усе робить через API. Тому працювати мають обидва: і API, і WPF.
+Створимо окремого користувача `goatstore` і порожню базу `goatstore`. Замість `ВашПарольДляБази` придумайте будь-який пароль, він буде лише у вас на комп'ютері:
 
-**У Visual Studio (найпростіше):** відкрийте `GoatStore.DataAccess.slnx`, правий клік на рішенні → **Configure Startup Projects** → **Multiple startup projects** → поставте **Start** для `GoatStore.API.Server` (профіль `http`) і для `LogWindowUI` → F5. API прогрівається кілька секунд: якщо одразу після запуску вхід пише «Не вдалося зв'язатися із сервером», зачекайте 2-3 секунди й спробуйте ще раз.
+```powershell
+& 'C:\Program Files\PostgreSQL\18\bin\psql.exe' -U postgres -h localhost -c "CREATE ROLE goatstore LOGIN PASSWORD 'ВашПарольДляБази';" -c "CREATE DATABASE goatstore OWNER goatstore;"
+```
 
-**З терміналу** (у двох окремих вікнах, спершу API):
+* Якщо у вас інша версія PostgreSQL, замініть `18` у шляху на свою (подивіться в `C:\Program Files\PostgreSQL\`).
+* Після Enter з'явиться `Password for user postgres:`. Введіть пароль, заданий під час встановлення PostgreSQL, і натисніть Enter. **Символи при введенні не відображаються**, так і має бути.
+* Успіх виглядає так: два рядки `CREATE ROLE` і `CREATE DATABASE`.
 
-```bash
+### Крок 3. Вкажіть програмі, де база
+
+Збережіть рядок підключення в **user-secrets** (файл налаштувань у вашому профілі Windows, поза папкою проєкту). Пароль той самий, що на кроці 2:
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=goatstore;Username=goatstore;Password=ВашПарольДляБази" --project GoatStore.API/GoatStore.API.Server
+```
+
+Має з'явитися `Successfully saved ConnectionStrings:DefaultConnection`.
+
+### Крок 4. Створіть таблиці
+
+Встановіть інструмент Entity Framework (один раз на комп'ютер):
+
+```powershell
+dotnet tool install --global dotnet-ef --version 8.0.11
+```
+
+Якщо він уже є, команда скаже `is already installed`, це нормально. Тепер створіть таблиці в базі:
+
+```powershell
+dotnet ef database update --project GoatStore.DataAccess --startup-project GoatStore.API/GoatStore.API.Server
+```
+
+Перший раз це займе хвилину: проєкт збирається. Успіх закінчується словом `Done.`
+
+### Крок 5. Запустіть сервер (API)
+
+```powershell
 dotnet run --project GoatStore.API/GoatStore.API.Server --launch-profile http
+```
+
+Дочекайтеся рядка `Now listening on: http://localhost:5585`. **Не закривайте це вікно**: поки воно відкрите, сервер працює.
+
+### Крок 6. Запустіть програму
+
+Відкрийте **друге** вікно PowerShell, перейдіть у ту саму папку `GOATS` і виконайте:
+
+```powershell
 dotnet run --project LogWindowUI/LogWindowUI
 ```
 
-WPF шукає API на `http://localhost:5585`. Якщо API працює на іншій адресі, задайте її змінною `GOATSTORE_API_URL`.
+Відкриється вікно входу GoatStore.
 
-### Крок 4. Перший вхід
+**Через Visual Studio замість кроків 5-6:** відкрийте `GoatStore.DataAccess.slnx` → правий клік на рішенні → **Configure Startup Projects** → **Multiple startup projects** → **Start** для `GoatStore.API.Server` і `LogWindowUI` → F5.
 
-У вікні входу перейдіть до реєстрації, оберіть роль «Власник / Адміністратор» і створіть магазин: задайте назву і секретний код магазину. Продавець реєструється там само з роллю «Продавець-консультант», вказавши назву магазину і цей секретний код.
+### Крок 7. Перший вхід і що спробувати
 
-Запити до API без клієнта WPF можна надсилати з файлу [`GoatStore.API.Server.http`](GoatStore.API/GoatStore.API.Server/GoatStore.API.Server.http) (Visual Studio або Rider): там є вхід, товари, чек, повторний продаж, повернення і звіт.
+База порожня, тому спершу створіть магазин:
+
+1. У вікні входу перейдіть до **реєстрації**.
+2. Роль **«Власник / Адміністратор»**, вкажіть email, пароль (від 8 символів), назву магазину і **секретний код магазину** (теж від 8 символів). Запам'ятайте код: з ним реєструються продавці.
+3. Увійдіть цим email і паролем.
+
+Що спробувати:
+
+* **Склад** → «Додати товар»: кілька речей, одна з них на кількість (вимкніть «Унікальна річ»).
+* **Каса** → «Усі товари» → додайте товари в чек, змініть кількість, дайте знижку, оберіть оплату → номер чека.
+* **Подвійний продаж:** запустіть програму вдруге (ще одне вікно PowerShell, та сама команда кроку 6), додайте ту саму унікальну річ у кошик в обох вікнах і оплатіть в обох. Друге вікно отримає відмову.
+* **Повернення:** введіть номер чека, поверніть одну позицію. Товар знову з'явиться на складі.
+* **Аналітика:** виручка, прибуток, топ брендів, останні операції.
+* **Продавець:** «Вийти» → реєстрація з роллю «Продавець-консультант», назвою вашого магазину і секретним кодом → увійдіть. Видно лише «Касу» і «Повернення».
+
+Запити до API без програми можна надсилати з файлу [`GoatStore.API.Server.http`](GoatStore.API/GoatStore.API.Server/GoatStore.API.Server.http) у Visual Studio або Rider.
+
+### Якщо щось не працює
+
+| Що бачите | Що робити |
+|---|---|
+| `psql.exe` не знайдено | Перевірте номер версії в шляху `C:\Program Files\PostgreSQL\<версія>\bin\psql.exe` |
+| `password authentication failed for user "postgres"` | Неправильний пароль від PostgreSQL, заданий під час встановлення |
+| `role "goatstore" already exists` | Крок 2 уже виконано раніше, переходьте до кроку 3 (з тим самим паролем) |
+| API при старті пише «Не задано ConnectionStrings:DefaultConnection» | Не виконано крок 3. Перевірити: `dotnet user-secrets list --project GoatStore.API/GoatStore.API.Server` |
+| `password authentication failed for user "goatstore"` | Пароль у кроці 3 не збігається з паролем із кроку 2. Повторіть крок 3 |
+| `Failed to bind to address http://127.0.0.1:5585` | Порт зайнятий, напевно сервер уже запущений в іншому вікні. Закрийте його |
+| Програма пише «Не вдалося зв'язатися із сервером» | Сервер (крок 5) не запущений або ще стартує. Зачекайте кілька секунд і спробуйте ще раз |
+| Відповідь «База даних тимчасово недоступна» | Не працює служба PostgreSQL: Пуск → «Служби» → `postgresql-x64-<версія>` → Запустити |
 
 ### Журнали
 
-* API: `GoatStore.API/GoatStore.API.Server/logs/api-<дата>.log`, щодня новий файл, зберігаються 14 днів.
-* WPF: `%LOCALAPPDATA%\GoatStore\logs\wpf-<дата>.log`.
+* Сервер: `GoatStore.API/GoatStore.API.Server/logs/api-<дата>.log`, щодня новий файл, зберігаються 14 днів.
+* Програма: `%LOCALAPPDATA%\GoatStore\logs\wpf-<дата>.log`.
+
+### Для учасників команди: спільна база
+
+Учасники команди працюють зі спільною базою в Supabase, і кроки 2 та 4 їм не потрібні. Рядок підключення до неї попросіть у Ігоря **особистим повідомленням** (у ньому пароль до всіх наших даних, тому в репозиторії й спільних чатах його немає) і збережіть командою з кроку 3. Таблиці там уже створені.
 
 ### Для справжнього сервера
 
