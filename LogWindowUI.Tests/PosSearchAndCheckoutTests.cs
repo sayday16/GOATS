@@ -286,6 +286,21 @@ namespace LogWindowUI.Tests
         }
 
         [Fact]
+        public void CheckoutCommand_Success_HeaderShowsNewReceiptWithPreviousNumber()
+        {
+            var (viewModel, _) = CartWithItems(1);
+            _saleApi.CreateResponse = new SaleResponseDto
+            {
+                IsSuccess = true,
+                Sale = new SaleDto { Number = 42, Total = 1000m }
+            };
+
+            viewModel.CheckoutCommand.Execute(null);
+
+            Assert.Equal("Новий чек · попередній #42", viewModel.ReceiptNumber);
+        }
+
+        [Fact]
         public void CheckoutCommand_CardSelected_SendsCardPaymentMethod()
         {
             var (viewModel, _) = CartWithItems(1);
