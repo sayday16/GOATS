@@ -1,4 +1,4 @@
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 using GoatStore.DataAccess.Entities;
 
 namespace GoatStore.Core.DTOs
@@ -14,6 +14,9 @@ namespace GoatStore.Core.DTOs
         public List<CreateSaleItemDto> Items { get; set; } = [];
         public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.Card;
         public decimal Discount { get; set; }
+
+        [JsonIgnore]
+        public string? IdempotencyKey { get; set; }
     }
 
     public class SaleItemDto
@@ -68,5 +71,8 @@ namespace GoatStore.Core.DTOs
 
         [JsonIgnore]
         public SaleError Error { get; set; }
+
+        [JsonIgnore]
+        public bool IsReplay { get; set; }
     }
 }

@@ -1,21 +1,27 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using GoatStore.API.Server.Auth;
 using GoatStore.API.Server.Logging;
 using GoatStore.Core.DTOs;
 using GoatStore.Core.Interfaces;
+using Microsoft.AspNetCore.Mvc;
 
 namespace GoatStore.API.Server.Sales
 {
     public static class SaleEndpoints
     {
+        public const string IdempotencyKeyHeader = "Idempotency-Key";
+
         public static IEndpointRouteBuilder MapSaleEndpoints(this IEndpointRouteBuilder app)
         {
-            var sales = app.MapGroup("/api/sales").RequireAuthorization();
+            var sales = app.MapGroup("/api/v1/sales").RequireAuthorization();
 
-            sales.MapPost("/", async (CreateSaleRequestDto request, ClaimsPrincipal user, ISaleService saleService, AuditLog audit, CancellationToken cancellationToken) =>
+            sales.MapPost("/", async (CreateSaleRequestDto request, [FromHeader(Name = IdempotencyKeyHeader)] string? idempotencyKey,
+                ClaimsPrincipal user, ISaleService saleService, AuditLog audit, CancellationToken cancellationToken) =>
             {
                 if (!TryGetIds(user, out var storeId, out var userId))
                     return Results.Unauthorized();
+
+                request.IdempotencyKey = idempotencyKey;
 
                 var result = await saleService.CreateAsync(storeId, userId, request, cancellationToken);
                 audit.Sale("created", user, null, result);
@@ -48,8 +54,10 @@ namespace GoatStore.API.Server.Sales
         }
 
         private static IResult ToCreatedResult(SaleResponseDto result) =>
-            result.IsSuccess && result.Sale is { } sale
-                ? Results.Created($"/api/sales/{sale.Number}", result)
+            result.IsReplay
+                ? Results.Ok(result)
+                : result.IsSuccess && result.Sale is { } sale
+                ? Results.Created($"/api/v1/sales/{sale.Number}", result)
                 : ToHttpResult(result);
 
         private static IResult ToHttpResult(SaleResponseDto result) => result.Error switch

@@ -36,7 +36,7 @@ namespace LogWindowUI.Tests
             using var invoker = new HttpMessageInvoker(handler);
             try
             {
-                await invoker.SendAsync(new HttpRequestMessage(HttpMethod.Get, "http://test/api/products?search=secret"), CancellationToken.None);
+                await invoker.SendAsync(new HttpRequestMessage(HttpMethod.Get, "http://test/api/v1/products?search=secret"), CancellationToken.None);
             }
             catch (HttpRequestException)
             {

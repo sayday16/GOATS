@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
 using GoatStore.Core.DTOs;
@@ -14,7 +14,8 @@ namespace LogWindowUI.Services
 
     public class SaleApiClient : ISaleApiClient
     {
-        private const string BasePath = "api/sales";
+        private const string BasePath = "api/v1/sales";
+        private const string IdempotencyKeyHeader = "Idempotency-Key";
 
         private readonly HttpClient _httpClient;
 
@@ -26,7 +27,9 @@ namespace LogWindowUI.Services
         public async Task<SaleResponseDto> CreateAsync(
             CreateSaleRequestDto request, CancellationToken cancellationToken = default)
         {
-            using var response = await _httpClient.PostAsJsonAsync(BasePath, request, cancellationToken);
+            using var message = new HttpRequestMessage(HttpMethod.Post, BasePath) { Content = JsonContent.Create(request) };
+            message.Headers.Add(IdempotencyKeyHeader, request.IdempotencyKey ?? Guid.NewGuid().ToString());
+            using var response = await _httpClient.SendAsync(message, cancellationToken);
             return await ReadAsync(response, cancellationToken);
         }
 

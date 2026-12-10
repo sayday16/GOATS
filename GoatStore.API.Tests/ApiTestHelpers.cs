@@ -31,14 +31,14 @@ public static class ApiTestHelpers
             Role = role
         };
 
-        var registerResponse = await client.PostAsJsonAsync("/api/auth/register", registerRequest);
+        var registerResponse = await client.PostAsJsonAsync("/api/v1/auth/register", registerRequest);
         if (!registerResponse.IsSuccessStatusCode)
         {
             var errorMessage = await registerResponse.Content.ReadAsStringAsync();
             throw new Exception($"Помилка реєстрації: {registerResponse.StatusCode} - {errorMessage}");
         }
 
-        var loginResponse = await client.PostAsJsonAsync("/api/auth/login", new { Email = email, Password });
+        var loginResponse = await client.PostAsJsonAsync("/api/v1/auth/login", new { Email = email, Password });
         loginResponse.EnsureSuccessStatusCode();
 
         var loginResult = await loginResponse.Content.ReadFromJsonAsync<JsonObject>();
@@ -50,7 +50,7 @@ public static class ApiTestHelpers
 
     public static async Task<string> CreateProductAsync(this HttpClient client, string title = "Test Product")
     {
-        var response = await client.PostAsJsonAsync("/api/products", new { Title = title, Brand = "Test Brand", Size = "M", Category = "Одяг", PurchasePrice = 50m, SalePrice = 100m });
+        var response = await client.PostAsJsonAsync("/api/v1/products", new { Title = title, Brand = "Test Brand", Size = "M", Category = "Одяг", PurchasePrice = 50m, SalePrice = 100m });
         response.EnsureSuccessStatusCode();
 
         var result = await response.Content.ReadFromJsonAsync<JsonObject>();

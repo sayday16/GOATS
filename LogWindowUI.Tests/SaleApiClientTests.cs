@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Json;
 using GoatStore.Core.DTOs;
 using LogWindowUI.Services;
@@ -27,7 +27,29 @@ namespace LogWindowUI.Tests
 
             await CreateClient(handler).CreateAsync(Request());
 
-            Assert.Equal("POST /api/sales", SentRequest(handler));
+            Assert.Equal("POST /api/v1/sales", SentRequest(handler));
+        }
+
+        [Fact]
+        public async Task CreateAsync_SendsIdempotencyKeyHeader()
+        {
+            var handler = Returns(HttpStatusCode.Created, new SaleResponseDto { IsSuccess = true });
+
+            await CreateClient(handler).CreateAsync(Request());
+
+            Assert.True(handler.LastRequest!.Headers.Contains("Idempotency-Key"));
+        }
+
+        [Fact]
+        public async Task CreateAsync_KeyGivenInRequest_SendsThatKey()
+        {
+            var handler = Returns(HttpStatusCode.Created, new SaleResponseDto { IsSuccess = true });
+            var request = Request();
+            request.IdempotencyKey = "cart-42";
+
+            await CreateClient(handler).CreateAsync(request);
+
+            Assert.Equal("cart-42", handler.LastRequest!.Headers.GetValues("Idempotency-Key").Single());
         }
 
         [Fact]
@@ -83,7 +105,7 @@ namespace LogWindowUI.Tests
 
             await CreateClient(handler).GetByNumberAsync(12);
 
-            Assert.Equal("GET /api/sales/12", SentRequest(handler));
+            Assert.Equal("GET /api/v1/sales/12", SentRequest(handler));
         }
 
         [Fact]
@@ -101,7 +123,7 @@ namespace LogWindowUI.Tests
 
             await CreateClient(handler).ReturnAsync(5, new ReturnSaleRequestDto { Items = [new ReturnItemDto { SaleItemId = Guid.NewGuid() }] });
 
-            Assert.Equal("POST /api/sales/5/returns", SentRequest(handler));
+            Assert.Equal("POST /api/v1/sales/5/returns", SentRequest(handler));
         }
     }
 
@@ -114,7 +136,7 @@ namespace LogWindowUI.Tests
 
             await new ReportApiClient(handler.CreateClient()).GetSummaryAsync();
 
-            Assert.Equal("/api/reports/summary", handler.LastRequest?.RequestUri?.PathAndQuery);
+            Assert.Equal("/api/v1/reports/summary", handler.LastRequest?.RequestUri?.PathAndQuery);
         }
 
         [Fact]

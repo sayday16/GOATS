@@ -19,7 +19,7 @@ public class AuthEndpointsTests : IClassFixture<TestApplicationFactory>
     {
         _client.UseToken(null);
 
-        var response = await _client.GetAsync("/api/auth/me");
+        var response = await _client.GetAsync("/api/v1/auth/me");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -29,7 +29,7 @@ public class AuthEndpointsTests : IClassFixture<TestApplicationFactory>
     {
         _client.UseToken("invalid_token_string");
 
-        var response = await _client.GetAsync("/api/auth/me");
+        var response = await _client.GetAsync("/api/v1/auth/me");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -39,7 +39,7 @@ public class AuthEndpointsTests : IClassFixture<TestApplicationFactory>
     {
         _client.UseToken(ApiTestHelpers.CreateToken(TestApplicationFactory.SigningKey, DateTime.UtcNow.AddMinutes(-10)));
 
-        var response = await _client.GetAsync("/api/auth/me");
+        var response = await _client.GetAsync("/api/v1/auth/me");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -49,7 +49,7 @@ public class AuthEndpointsTests : IClassFixture<TestApplicationFactory>
     {
         _client.UseToken(ApiTestHelpers.CreateToken("AnotherKeyThatIsAlsoLongEnoughButNotOurs456!", DateTime.UtcNow.AddHours(1)));
 
-        var response = await _client.GetAsync("/api/auth/me");
+        var response = await _client.GetAsync("/api/v1/auth/me");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -57,7 +57,7 @@ public class AuthEndpointsTests : IClassFixture<TestApplicationFactory>
     [Fact]
     public async Task Register_InvalidEmail_ReturnsBadRequest()
     {
-        var response = await _client.PostAsJsonAsync("/api/auth/register", RegisterRequest("not-an-email", ApiTestHelpers.OwnerRole, ApiTestHelpers.UniqueStoreName()));
+        var response = await _client.PostAsJsonAsync("/api/v1/auth/register", RegisterRequest("not-an-email", ApiTestHelpers.OwnerRole, ApiTestHelpers.UniqueStoreName()));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -68,7 +68,7 @@ public class AuthEndpointsTests : IClassFixture<TestApplicationFactory>
         var email = ApiTestHelpers.UniqueEmail("owner");
         await _client.RegisterAndLoginAsync(email, ApiTestHelpers.OwnerRole, ApiTestHelpers.UniqueStoreName());
 
-        var response = await _client.PostAsJsonAsync("/api/auth/register", RegisterRequest(email, ApiTestHelpers.OwnerRole, ApiTestHelpers.UniqueStoreName()));
+        var response = await _client.PostAsJsonAsync("/api/v1/auth/register", RegisterRequest(email, ApiTestHelpers.OwnerRole, ApiTestHelpers.UniqueStoreName()));
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
@@ -79,7 +79,7 @@ public class AuthEndpointsTests : IClassFixture<TestApplicationFactory>
         var storeName = ApiTestHelpers.UniqueStoreName();
         await _client.RegisterAndLoginAsync(ApiTestHelpers.UniqueEmail("owner"), ApiTestHelpers.OwnerRole, storeName);
 
-        var response = await _client.PostAsJsonAsync("/api/auth/register",
+        var response = await _client.PostAsJsonAsync("/api/v1/auth/register",
             RegisterRequest(ApiTestHelpers.UniqueEmail("seller"), ApiTestHelpers.SellerRole, storeName, storePassword: "WrongStorePassword"));
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
@@ -91,7 +91,7 @@ public class AuthEndpointsTests : IClassFixture<TestApplicationFactory>
         var email = ApiTestHelpers.UniqueEmail("owner");
         await _client.RegisterAndLoginAsync(email, ApiTestHelpers.OwnerRole, ApiTestHelpers.UniqueStoreName());
 
-        var response = await _client.PostAsJsonAsync("/api/auth/login", new { Email = email, Password = "WrongPassword123" });
+        var response = await _client.PostAsJsonAsync("/api/v1/auth/login", new { Email = email, Password = "WrongPassword123" });
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -113,7 +113,7 @@ public class AuthEndpointsTests : IClassFixture<TestApplicationFactory>
         var token = await _client.RegisterAndLoginAsync(email, ApiTestHelpers.OwnerRole, ApiTestHelpers.UniqueStoreName());
         _client.UseToken(token);
 
-        var meResponse = await _client.GetAsync("/api/auth/me");
+        var meResponse = await _client.GetAsync("/api/v1/auth/me");
         meResponse.EnsureSuccessStatusCode();
 
         var meResult = await meResponse.Content.ReadFromJsonAsync<JsonObject>();

@@ -1,4 +1,4 @@
-# GOAT Store Manager: облік для реселерів одягу
+﻿# GOAT Store Manager: облік для реселерів одягу
 
 Настільний застосунок для невеликого магазину брендового й вінтажного одягу: склад унікальних речей і товарів на кількість, каса з чеками й знижками, повернення, аналітика для власника. Командний навчальний проєкт.
 
@@ -61,7 +61,7 @@ LogWindowUI (WPF, MVVM)  --HTTP + JWT-->  GoatStore.API.Server (ASP.NET Core Min
 |---|---|
 | `GoatStore.DataAccess` | Сутності (`Store`, `User`, `Product`, `Sale`, `SaleItem`), `DbContext`, міграції |
 | `GoatStore.Core` | Сервіси `AuthService`, `ProductService`, `SaleService`, `ReportService`, DTO, валідація |
-| `GoatStore.API/GoatStore.API.Server` | Ендпоінти `/api/auth`, `/api/products`, `/api/sales`, `/api/reports`, JWT, обробка помилок, журнали |
+| `GoatStore.API/GoatStore.API.Server` | Ендпоінти `/api/v1/auth`, `/api/v1/products`, `/api/v1/sales`, `/api/v1/reports`, JWT, обробка помилок, журнали |
 | `GoatStore.API/GoatStore.API.AppHost` | Запуск через .NET Aspire (необов'язково) |
 | `LogWindowUI/LogWindowUI` | Клієнт WPF: вхід, реєстрація, склад, каса, повернення, аналітика |
 | `*.Tests` | Тести xUnit для кожного шару |

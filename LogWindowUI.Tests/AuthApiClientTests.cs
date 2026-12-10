@@ -106,7 +106,7 @@ namespace LogWindowUI.Tests
             await new AuthApiClient(handler.CreateClient()).LoginAsync(Login);
 
             Assert.Equal(HttpMethod.Post, handler.LastRequest?.Method);
-            Assert.Equal("/api/auth/login", handler.LastRequest?.RequestUri?.AbsolutePath);
+            Assert.Equal("/api/v1/auth/login", handler.LastRequest?.RequestUri?.AbsolutePath);
         }
 
         [Fact]
@@ -117,7 +117,7 @@ namespace LogWindowUI.Tests
             await new AuthApiClient(handler.CreateClient()).RegisterAsync(new RegisterRequestDto());
 
             Assert.Equal(HttpMethod.Post, handler.LastRequest?.Method);
-            Assert.Equal("/api/auth/register", handler.LastRequest?.RequestUri?.AbsolutePath);
+            Assert.Equal("/api/v1/auth/register", handler.LastRequest?.RequestUri?.AbsolutePath);
             Assert.False(AuthSession.IsActive);
         }
 
@@ -130,7 +130,7 @@ namespace LogWindowUI.Tests
 
             Assert.True(result.IsSuccess);
             Assert.Equal(HttpMethod.Get, handler.LastRequest?.Method);
-            Assert.Equal("/api/auth/me", handler.LastRequest?.RequestUri?.AbsolutePath);
+            Assert.Equal("/api/v1/auth/me", handler.LastRequest?.RequestUri?.AbsolutePath);
         }
     }
 }

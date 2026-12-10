@@ -25,7 +25,7 @@ public class SaleEndpointsTests : IClassFixture<TestApplicationFactory>
     }
 
     private Task<HttpResponseMessage> SellAsync(string productId, decimal discount = 0m) =>
-        _client.PostAsJsonAsync("/api/sales", new
+        _client.PostAsJsonAsync("/api/v1/sales", new
         {
             Items = new[] { new { ProductId = productId, Quantity = 1 } },
             PaymentMethod = 0,
@@ -98,7 +98,7 @@ public class SaleEndpointsTests : IClassFixture<TestApplicationFactory>
         var (_, sellerToken, _) = await SetUpStoreWithProductAsync();
         _client.UseToken(sellerToken);
 
-        var response = await _client.PostAsJsonAsync("/api/sales", new { Items = Array.Empty<object>(), PaymentMethod = 1 });
+        var response = await _client.PostAsJsonAsync("/api/v1/sales", new { Items = Array.Empty<object>(), PaymentMethod = 1 });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -133,7 +133,7 @@ public class SaleEndpointsTests : IClassFixture<TestApplicationFactory>
         _client.UseToken(sellerToken);
         await SellAsync(productId);
 
-        var response = await _client.GetAsync("/api/sales/1");
+        var response = await _client.GetAsync("/api/v1/sales/1");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -144,7 +144,7 @@ public class SaleEndpointsTests : IClassFixture<TestApplicationFactory>
         var (_, sellerToken, _) = await SetUpStoreWithProductAsync();
         _client.UseToken(sellerToken);
 
-        var response = await _client.GetAsync("/api/sales/999");
+        var response = await _client.GetAsync("/api/v1/sales/999");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -155,7 +155,7 @@ public class SaleEndpointsTests : IClassFixture<TestApplicationFactory>
         var body = await SellAsSellerAsync();
         var itemId = (string?)body["sale"]?["items"]?[0]?["id"];
 
-        var response = await _client.PostAsJsonAsync("/api/sales/1/returns", new { Items = new[] { new { SaleItemId = itemId, Quantity = 1 } } });
+        var response = await _client.PostAsJsonAsync("/api/v1/sales/1/returns", new { Items = new[] { new { SaleItemId = itemId, Quantity = 1 } } });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -166,9 +166,9 @@ public class SaleEndpointsTests : IClassFixture<TestApplicationFactory>
         var body = await SellAsSellerAsync();
         var itemId = (string?)body["sale"]?["items"]?[0]?["id"];
         var request = new { Items = new[] { new { SaleItemId = itemId, Quantity = 1 } } };
-        await _client.PostAsJsonAsync("/api/sales/1/returns", request);
+        await _client.PostAsJsonAsync("/api/v1/sales/1/returns", request);
 
-        var response = await _client.PostAsJsonAsync("/api/sales/1/returns", request);
+        var response = await _client.PostAsJsonAsync("/api/v1/sales/1/returns", request);
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
@@ -178,7 +178,7 @@ public class SaleEndpointsTests : IClassFixture<TestApplicationFactory>
     {
         _client.UseToken(null);
 
-        var response = await _client.GetAsync("/api/reports/summary");
+        var response = await _client.GetAsync("/api/v1/reports/summary");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -189,7 +189,7 @@ public class SaleEndpointsTests : IClassFixture<TestApplicationFactory>
         var (_, sellerToken, _) = await SetUpStoreWithProductAsync();
         _client.UseToken(sellerToken);
 
-        var response = await _client.GetAsync("/api/reports/summary");
+        var response = await _client.GetAsync("/api/v1/reports/summary");
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
@@ -200,7 +200,7 @@ public class SaleEndpointsTests : IClassFixture<TestApplicationFactory>
         var (ownerToken, _, _) = await SetUpStoreWithProductAsync();
         _client.UseToken(ownerToken);
 
-        var response = await _client.GetAsync("/api/reports/summary");
+        var response = await _client.GetAsync("/api/v1/reports/summary");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -213,8 +213,53 @@ public class SaleEndpointsTests : IClassFixture<TestApplicationFactory>
         await SellAsync(productId);
         _client.UseToken(ownerToken);
 
-        var summary = await _client.GetFromJsonAsync<JsonObject>("/api/reports/summary");
+        var summary = await _client.GetFromJsonAsync<JsonObject>("/api/v1/reports/summary");
 
         Assert.Equal(100m, (decimal?)summary?["monthRevenue"]);
+    }
+
+    private async Task<HttpResponseMessage> SellWithKeyAsync(string productId, string key)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/sales")
+        {
+            Content = JsonContent.Create(new { Items = new[] { new { ProductId = productId, Quantity = 1 } }, PaymentMethod = 0, Discount = 0m })
+        };
+        request.Headers.Add("Idempotency-Key", key);
+        return await _client.SendAsync(request);
+    }
+
+    [Fact]
+    public async Task PostSale_RepeatedIdempotencyKey_ReturnsOk()
+    {
+        var (_, sellerToken, productId) = await SetUpStoreWithProductAsync();
+        _client.UseToken(sellerToken);
+        await SellWithKeyAsync(productId, "retry-1");
+
+        var response = await SellWithKeyAsync(productId, "retry-1");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task PostSale_RepeatedIdempotencyKey_ReturnsSameNumber()
+    {
+        var (_, sellerToken, productId) = await SetUpStoreWithProductAsync();
+        _client.UseToken(sellerToken);
+        var first = await (await SellWithKeyAsync(productId, "retry-1")).Content.ReadFromJsonAsync<JsonObject>();
+
+        var second = await (await SellWithKeyAsync(productId, "retry-1")).Content.ReadFromJsonAsync<JsonObject>();
+
+        Assert.Equal((int)first!["sale"]!["number"]!, (int)second!["sale"]!["number"]!);
+    }
+
+    [Fact]
+    public async Task PostSale_NewIdempotencyKey_ReturnsCreated()
+    {
+        var (_, sellerToken, productId) = await SetUpStoreWithProductAsync();
+        _client.UseToken(sellerToken);
+
+        var response = await SellWithKeyAsync(productId, "first-try");
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 }

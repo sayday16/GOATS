@@ -28,6 +28,8 @@ namespace GoatStore.Core.Services
 
         public void Dispose() => _context.Dispose();
 
+        private IQueryable<User> AllUsers => _context.Users.IgnoreQueryFilters();
+
         public async Task<AuthResponseDto> RegisterAsync(
             RegisterRequestDto request, CancellationToken cancellationToken = default)
         {
@@ -42,7 +44,7 @@ namespace GoatStore.Core.Services
             if (validationError is not null)
                 return Fail(AuthError.Validation, validationError);
 
-            if (await _context.Users.AnyAsync(u => u.Email == email, cancellationToken))
+            if (await AllUsers.AnyAsync(u => u.Email == email, cancellationToken))
                 return Fail(AuthError.Conflict, "Користувач із таким Email вже існує.");
 
             Store store;
@@ -98,7 +100,7 @@ namespace GoatStore.Core.Services
             {
                 _context.ChangeTracker.Clear();
 
-                if (await _context.Users.AnyAsync(u => u.Email == email, cancellationToken))
+                if (await AllUsers.AnyAsync(u => u.Email == email, cancellationToken))
                     return Fail(AuthError.Conflict, "Користувач із таким Email вже існує.");
 
                 if (role == UserRole.Admin &&
@@ -123,7 +125,7 @@ namespace GoatStore.Core.Services
 
             var email = NormalizeEmail(request.Email);
 
-            var user = await _context.Users
+            var user = await AllUsers
                 .AsNoTracking()
                 .Include(u => u.Store)
                 .FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
@@ -139,7 +141,7 @@ namespace GoatStore.Core.Services
 
         public async Task<AuthResponseDto> GetUserAsync(Guid userId, CancellationToken cancellationToken = default)
         {
-            var user = await _context.Users
+            var user = await AllUsers
                 .AsNoTracking()
                 .Include(u => u.Store)
                 .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);

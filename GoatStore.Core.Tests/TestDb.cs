@@ -1,4 +1,4 @@
-using GoatStore.DataAccess;
+﻿using GoatStore.DataAccess;
 using GoatStore.DataAccess.Entities;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +26,8 @@ namespace GoatStore.Core.Tests
         }
 
         public GoatStoreDbContext CreateContext() => new(_options);
+
+        public GoatStoreDbContext CreateContext(Guid? currentStoreId) => new(_options, new FixedCurrentStore(currentStoreId));
 
         public GoatStoreDbContext CreateContext(IInterceptor interceptor) =>
             new(new DbContextOptionsBuilder<GoatStoreDbContext>(_options).AddInterceptors(interceptor).Options);
@@ -85,6 +87,11 @@ namespace GoatStore.Core.Tests
         }
 
         public void Dispose() => _connection.Dispose();
+    }
+
+    public sealed class FixedCurrentStore(Guid? storeId) : ICurrentStore
+    {
+        public Guid? StoreId => storeId;
     }
 
     public sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider

@@ -17,12 +17,12 @@ namespace LogWindowUI.Services
 
         public Task<AuthResponseDto> RegisterAsync(
             RegisterRequestDto request, CancellationToken cancellationToken = default) =>
-            PostAsync("api/auth/register", request, cancellationToken);
+            PostAsync("api/v1/auth/register", request, cancellationToken);
 
         public async Task<AuthResponseDto> LoginAsync(
             LoginRequestDto request, CancellationToken cancellationToken = default)
         {
-            var response = await PostAsync("api/auth/login", request, cancellationToken);
+            var response = await PostAsync("api/v1/auth/login", request, cancellationToken);
             if (response.IsSuccess && response.AccessToken is not null)
                 AuthSession.Start(response);
             return response;
@@ -30,7 +30,7 @@ namespace LogWindowUI.Services
 
         public async Task<AuthResponseDto> GetUserAsync(Guid userId, CancellationToken cancellationToken = default)
         {
-            using HttpResponseMessage response = await _httpClient.GetAsync("api/auth/me", cancellationToken);
+            using HttpResponseMessage response = await _httpClient.GetAsync("api/v1/auth/me", cancellationToken);
             return await ReadAsync(response, cancellationToken);
         }
 

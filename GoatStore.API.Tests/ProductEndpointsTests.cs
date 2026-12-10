@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using Xunit;
@@ -19,7 +19,7 @@ public class ProductEndpointsTests : IClassFixture<TestApplicationFactory>
     {
         _client.UseToken(null);
 
-        var response = await _client.GetAsync("/api/products");
+        var response = await _client.GetAsync("/api/v1/products");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -34,7 +34,7 @@ public class ProductEndpointsTests : IClassFixture<TestApplicationFactory>
         _client.UseToken(token);
 
         var productRequest = new { Title = "Test Product", Brand = "Test Brand", Size = "M", Category = "Одяг", PurchasePrice = 50m, SalePrice = 100m };
-        var response = await _client.PostAsJsonAsync("/api/products", productRequest);
+        var response = await _client.PostAsJsonAsync("/api/v1/products", productRequest);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
@@ -46,7 +46,7 @@ public class ProductEndpointsTests : IClassFixture<TestApplicationFactory>
         _client.UseToken(token);
 
         var productRequest = new { Title = "Test Product", Brand = "Test Brand", Size = "M", Category = "Одяг", PurchasePrice = 50m, SalePrice = 100m };
-        var response = await _client.PostAsJsonAsync("/api/products", productRequest);
+        var response = await _client.PostAsJsonAsync("/api/v1/products", productRequest);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
@@ -57,7 +57,7 @@ public class ProductEndpointsTests : IClassFixture<TestApplicationFactory>
         var token = await _client.RegisterAndLoginAsync(ApiTestHelpers.UniqueEmail("owner"), ApiTestHelpers.OwnerRole, ApiTestHelpers.UniqueStoreName());
         _client.UseToken(token);
 
-        var response = await _client.PostAsJsonAsync("/api/products", new { Title = "", Brand = "Test Brand", Size = "M", Category = "Одяг", PurchasePrice = 50m, SalePrice = 100m });
+        var response = await _client.PostAsJsonAsync("/api/v1/products", new { Title = "", Brand = "Test Brand", Size = "M", Category = "Одяг", PurchasePrice = 50m, SalePrice = 100m });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -70,7 +70,7 @@ public class ProductEndpointsTests : IClassFixture<TestApplicationFactory>
     }
 
     private Task<HttpResponseMessage> UpdateTitleAsync(string productId) =>
-        _client.PutAsJsonAsync($"/api/products/{productId}", new { Title = "Updated", Brand = "Test Brand", Size = "M", Category = "Одяг", PurchasePrice = 60m, SalePrice = 150m });
+        _client.PutAsJsonAsync($"/api/v1/products/{productId}", new { Title = "Updated", Brand = "Test Brand", Size = "M", Category = "Одяг", PurchasePrice = 60m, SalePrice = 150m });
 
     [Fact]
     public async Task PutProduct_AsOwner_ReturnsOk()
@@ -88,7 +88,7 @@ public class ProductEndpointsTests : IClassFixture<TestApplicationFactory>
         var productId = await CreateOwnProductAsync();
 
         await UpdateTitleAsync(productId);
-        var product = await _client.GetFromJsonAsync<JsonObject>($"/api/products/{productId}");
+        var product = await _client.GetFromJsonAsync<JsonObject>($"/api/v1/products/{productId}");
 
         Assert.Equal("Updated", product?["product"]?["title"]?.ToString());
     }
@@ -98,7 +98,7 @@ public class ProductEndpointsTests : IClassFixture<TestApplicationFactory>
     {
         var productId = await CreateOwnProductAsync();
 
-        var response = await _client.DeleteAsync($"/api/products/{productId}");
+        var response = await _client.DeleteAsync($"/api/v1/products/{productId}");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -108,8 +108,8 @@ public class ProductEndpointsTests : IClassFixture<TestApplicationFactory>
     {
         var productId = await CreateOwnProductAsync();
 
-        await _client.DeleteAsync($"/api/products/{productId}");
-        var afterDelete = await _client.GetAsync($"/api/products/{productId}");
+        await _client.DeleteAsync($"/api/v1/products/{productId}");
+        var afterDelete = await _client.GetAsync($"/api/v1/products/{productId}");
 
         Assert.Equal(HttpStatusCode.NotFound, afterDelete.StatusCode);
     }
@@ -119,7 +119,7 @@ public class ProductEndpointsTests : IClassFixture<TestApplicationFactory>
     {
         await CreateOwnProductAsync("Levi's 501");
 
-        var products = await _client.GetFromJsonAsync<JsonArray>("/api/products");
+        var products = await _client.GetFromJsonAsync<JsonArray>("/api/v1/products");
 
         Assert.Equal(new[] { "Levi's 501" }, products!.Select(p => p?["title"]?.ToString()));
     }
@@ -134,8 +134,21 @@ public class ProductEndpointsTests : IClassFixture<TestApplicationFactory>
         var productId = await _client.CreateProductAsync();
 
         _client.UseToken(ownerB);
-        var response = await _client.GetAsync($"/api/products/{productId}");
+        var response = await _client.GetAsync($"/api/v1/products/{productId}");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task PutProduct_StaleVersion_ReturnsConflict()
+    {
+        _client.UseToken(await _client.RegisterAndLoginAsync(ApiTestHelpers.UniqueEmail("owner"), ApiTestHelpers.OwnerRole, ApiTestHelpers.UniqueStoreName()));
+        var productId = await _client.CreateProductAsync();
+        var body = new { Title = "Edited", Brand = "Brand", Size = "M", Category = "Одяг", PurchasePrice = 1m, SalePrice = 2m, IsUnique = true, Quantity = 1, Version = 0 };
+        await _client.PutAsJsonAsync($"/api/v1/products/{productId}", body);
+
+        var response = await _client.PutAsJsonAsync($"/api/v1/products/{productId}", body);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
     }
 }

@@ -1,4 +1,4 @@
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 using GoatStore.DataAccess.Entities;
 
 namespace GoatStore.Core.DTOs
@@ -15,6 +15,7 @@ namespace GoatStore.Core.DTOs
         public decimal SalePrice { get; set; }
         public bool IsUnique { get; set; } = true;
         public int Quantity { get; set; } = 1;
+        public int? Version { get; set; }
     }
 
     public class ProductFilterDto
@@ -44,6 +45,7 @@ namespace GoatStore.Core.DTOs
         public bool IsLowStock => !IsUnique && Status == ProductStatus.InStock && Quantity <= LowStockThreshold;
         public DateTime CreatedAt { get; set; }
         public DateTime? SoldDate { get; set; }
+        public int Version { get; set; }
     }
 
     public class ProductFilterOptionsDto

@@ -51,7 +51,7 @@ public class ErrorHandlingTests : IClassFixture<TestApplicationFactory>
 
         var token = await client.RegisterAndLoginAsync(ApiTestHelpers.UniqueEmail("owner"), ApiTestHelpers.OwnerRole, ApiTestHelpers.UniqueStoreName());
         client.UseToken(token);
-        return await client.GetAsync("/api/products");
+        return await client.GetAsync("/api/v1/products");
     }
 
     private static async Task<string?> MessageOf(HttpResponseMessage response) =>
@@ -129,7 +129,7 @@ public class ErrorHandlingTests : IClassFixture<TestApplicationFactory>
         var client = _factory.CreateClient();
         var token = await client.RegisterAndLoginAsync(ApiTestHelpers.UniqueEmail("owner"), ApiTestHelpers.OwnerRole, ApiTestHelpers.UniqueStoreName());
         client.UseToken(token);
-        return await client.PostAsync("/api/sales", new StringContent(
+        return await client.PostAsync("/api/v1/sales", new StringContent(
             "{\"items\":[{\"productId\":\"\",\"quantity\":1}],\"paymentMethod\":0,\"discount\":0}",
             System.Text.Encoding.UTF8,
             "application/json"));
