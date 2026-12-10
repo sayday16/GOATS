@@ -45,6 +45,7 @@ app.MapSaleEndpoints();
 app.MapReportEndpoints();
 app.MapDefaultEndpoints();
 app.UseFileServer();
+app.MapFallbackToFile("{*path:regex(^(?!api/).*$)}", "index.html");
 
 if (!app.Environment.IsEnvironment("Testing"))
 {
