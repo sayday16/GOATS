@@ -262,4 +262,92 @@ public class SaleEndpointsTests : IClassFixture<TestApplicationFactory>
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
+
+    private async Task<int> CreateOnlineOrderAsync()
+    {
+        var (ownerToken, _, productId) = await SetUpStoreWithProductAsync();
+        _client.UseToken(ownerToken);
+        var response = await _client.PostAsJsonAsync("/api/v1/sales", new
+        {
+            Items = new[] { new { ProductId = productId, Quantity = 1 } },
+            PaymentMethod = 2,
+            Channel = 1,
+            CustomerName = "Олена"
+        });
+        var body = await response.Content.ReadFromJsonAsync<JsonObject>();
+        return (int)body!["sale"]!["number"]!;
+    }
+
+    private Task<HttpResponseMessage> MoveAsync(int number, int status) =>
+        _client.PostAsJsonAsync($"/api/v1/sales/{number}/status", new { Status = status });
+
+    [Fact]
+    public async Task PostSale_OnlineChannel_ReturnsStatusNew()
+    {
+        var number = await CreateOnlineOrderAsync();
+
+        var sale = await _client.GetFromJsonAsync<JsonObject>($"/api/v1/sales/{number}");
+
+        Assert.Equal(0, (int)sale!["sale"]!["status"]!);
+    }
+
+    [Fact]
+    public async Task PostStatus_NewToConfirmed_ReturnsOk()
+    {
+        var number = await CreateOnlineOrderAsync();
+
+        var response = await MoveAsync(number, 1);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task PostStatus_NewToRefused_ReturnsConflict()
+    {
+        var number = await CreateOnlineOrderAsync();
+
+        var response = await MoveAsync(number, 4);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task PostStatus_UnknownNumber_ReturnsNotFound()
+    {
+        await CreateOnlineOrderAsync();
+
+        var response = await MoveAsync(9999, 1);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task PostStatus_WithoutToken_ReturnsUnauthorized()
+    {
+        _client.UseToken(null);
+
+        var response = await MoveAsync(1, 1);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetSales_StatusNewFilter_ReturnsOpenOrder()
+    {
+        var number = await CreateOnlineOrderAsync();
+
+        var list = await _client.GetFromJsonAsync<JsonArray>("/api/v1/sales?status=New");
+
+        Assert.Equal(number, (int)list!.Single()!["number"]!);
+    }
+
+    [Fact]
+    public async Task GetSales_StatusReceivedFilter_SkipsOpenOrder()
+    {
+        await CreateOnlineOrderAsync();
+
+        var list = await _client.GetFromJsonAsync<JsonArray>("/api/v1/sales?status=Received");
+
+        Assert.Empty(list!);
+    }
 }

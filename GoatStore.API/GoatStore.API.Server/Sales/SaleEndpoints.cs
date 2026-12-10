@@ -3,6 +3,7 @@ using GoatStore.API.Server.Auth;
 using GoatStore.API.Server.Logging;
 using GoatStore.Core.DTOs;
 using GoatStore.Core.Interfaces;
+using GoatStore.DataAccess.Entities;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GoatStore.API.Server.Sales
@@ -26,6 +27,21 @@ namespace GoatStore.API.Server.Sales
                 var result = await saleService.CreateAsync(storeId, userId, request, cancellationToken);
                 audit.Sale("created", user, null, result);
                 return ToCreatedResult(result);
+            });
+
+            sales.MapGet("/", async (SaleStatus? status, ClaimsPrincipal user, ISaleService saleService, CancellationToken cancellationToken) =>
+                TryGetIds(user, out var storeId, out _)
+                    ? Results.Ok(await saleService.GetListAsync(storeId, status, cancellationToken))
+                    : Results.Unauthorized());
+
+            sales.MapPost("/{number:int}/status", async (int number, ChangeSaleStatusRequestDto request, ClaimsPrincipal user, ISaleService saleService, AuditLog audit, CancellationToken cancellationToken) =>
+            {
+                if (!TryGetIds(user, out var storeId, out _))
+                    return Results.Unauthorized();
+
+                var result = await saleService.ChangeStatusAsync(storeId, number, request, cancellationToken);
+                audit.Sale($"status:{request.Status}", user, number, result);
+                return ToHttpResult(result);
             });
 
             sales.MapGet("/{number:int}", async (int number, ClaimsPrincipal user, ISaleService saleService, CancellationToken cancellationToken) =>

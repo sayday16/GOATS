@@ -260,7 +260,7 @@ namespace GoatStore.Core.Tests
 
             var result = await SellAsync(Line(product, 2));
 
-            Assert.Equal("Недостатньо товару «Футболка» на складі.", result.Message);
+            Assert.Equal("Недостатньо вільного товару «Футболка» на складі.", result.Message);
         }
 
         [Fact]
@@ -295,7 +295,7 @@ namespace GoatStore.Core.Tests
 
             var result = await SellAsync(Line(product));
 
-            Assert.Equal("Товар «Куртка» уже продано.", result.Message);
+            Assert.Equal("Товар «Куртка» уже продано або заброньовано.", result.Message);
         }
 
         [Fact]

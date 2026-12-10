@@ -98,7 +98,12 @@ namespace LogWindowUI.ViewModels
         public bool HasSale => CurrentSale != null;
         public string SaleHeaderText => CurrentSale != null ? $"Чек #{CurrentSale.Number}" : string.Empty;
         public string SaleDateText => CurrentSale != null ? CurrentSale.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm") : string.Empty;
-        public string SalePaymentText => CurrentSale?.PaymentMethod == PaymentMethod.Cash ? "Готівка" : "Картка";
+        public string SalePaymentText => CurrentSale?.PaymentMethod switch
+        {
+            PaymentMethod.Cash => "Готівка",
+            PaymentMethod.CashOnDelivery => "Накладений платіж",
+            _ => "Картка"
+        };
         public string SaleTotalText => CurrentSale != null ? $"{CurrentSale.Total:N0} ₴" : "0 ₴";
         public string SaleDiscountText => CurrentSale != null && CurrentSale.Discount > 0 ? $"-{CurrentSale.Discount:N0} ₴" : "0 ₴";
         public decimal RefundedTotal => CurrentSale?.RefundedTotal ?? 0m;
