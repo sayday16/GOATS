@@ -13,7 +13,7 @@ namespace LogWindowUI.Tests
         {
             var handler = new BearerTokenHandler { InnerHandler = _inner };
             using var invoker = new HttpMessageInvoker(handler);
-            return invoker.SendAsync(new HttpRequestMessage(HttpMethod.Get, "http://test/api/auth/me"), CancellationToken.None);
+            return invoker.SendAsync(new HttpRequestMessage(HttpMethod.Get, "http://test/api/v1/auth/me"), CancellationToken.None);
         }
 
         private static void StartSession(DateTime expiresAt) => AuthSession.Start(new AuthResponseDto

@@ -1,4 +1,4 @@
-using GoatStore.Core.DTOs;
+﻿using GoatStore.Core.DTOs;
 using GoatStore.Core.Interfaces;
 using GoatStore.DataAccess;
 using GoatStore.DataAccess.Entities;
@@ -31,6 +31,7 @@ namespace GoatStore.Core.Services
     public class SaleService : ISaleService
     {
         private const int MaxNumberAttempts = 3;
+        public const int MaxIdempotencyKeyLength = 100;
 
         private readonly GoatStoreDbContext _context;
         private readonly TimeProvider _timeProvider;
@@ -43,6 +44,25 @@ namespace GoatStore.Core.Services
 
         public async Task<SaleResponseDto> CreateAsync(
             Guid storeId, Guid userId, CreateSaleRequestDto request, CancellationToken cancellationToken = default)
+        {
+            var key = request.IdempotencyKey;
+            if (key is not null && (string.IsNullOrWhiteSpace(key) || key.Length > MaxIdempotencyKeyLength))
+                return Fail(SaleError.Validation, $"Ключ повтору запиту має бути від 1 до {MaxIdempotencyKeyLength} символів.");
+
+            if (await FindReplayAsync(storeId, key, cancellationToken) is { } replay)
+                return replay;
+
+            var result = await CreateNewAsync(storeId, userId, request, cancellationToken);
+
+            if (!result.IsSuccess && result.Error == SaleError.Conflict
+                && await FindReplayAsync(storeId, key, cancellationToken) is { } concurrentReplay)
+                return concurrentReplay;
+
+            return result;
+        }
+
+        private async Task<SaleResponseDto> CreateNewAsync(
+            Guid storeId, Guid userId, CreateSaleRequestDto request, CancellationToken cancellationToken)
         {
             var lines = MergeLines(request.Items.Select(i => (i.ProductId, i.Quantity)));
             if (lines.Count == 0)
@@ -78,6 +98,9 @@ namespace GoatStore.Core.Services
 
             for (var attempt = 1; attempt <= MaxNumberAttempts; attempt++)
             {
+                if (attempt > 1 && await FindReplayAsync(storeId, request.IdempotencyKey, cancellationToken) is { } replay)
+                    return replay;
+
                 var result = await TryCreateAsync(storeId, userId, request, lines, products, attempt < MaxNumberAttempts, cancellationToken);
                 if (result is not null)
                     return result;
@@ -173,6 +196,7 @@ namespace GoatStore.Core.Services
                 PaymentMethod = request.PaymentMethod,
                 Discount = request.Discount,
                 CreatedAt = soldAt,
+                IdempotencyKey = request.IdempotencyKey,
                 Items = lines.Select(l => new SaleItem
                 {
                     ProductId = l.ProductId,
@@ -200,6 +224,25 @@ namespace GoatStore.Core.Services
             var saved = await LoadAsync(storeId, sale.Number, cancellationToken);
 
             return Success(saved!, "Чек сформовано.");
+        }
+
+        private async Task<SaleResponseDto?> FindReplayAsync(Guid storeId, string? key, CancellationToken cancellationToken)
+        {
+            if (key is null)
+                return null;
+
+            var number = await _context.Sales
+                .Where(s => s.StoreId == storeId && s.IdempotencyKey == key)
+                .Select(s => (int?)s.Number)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (number is null)
+                return null;
+
+            var sale = await LoadAsync(storeId, number.Value, cancellationToken);
+            var replay = Success(sale!, "Цей чек уже сформовано раніше.");
+            replay.IsReplay = true;
+            return replay;
         }
 
         private Task<Sale?> LoadAsync(Guid storeId, int number, CancellationToken cancellationToken) =>

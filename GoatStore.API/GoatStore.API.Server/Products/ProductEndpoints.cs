@@ -11,7 +11,7 @@ namespace GoatStore.API.Server.Products
     {
         public static IEndpointRouteBuilder MapProductEndpoints(this IEndpointRouteBuilder app)
         {
-            var products = app.MapGroup("/api/products").RequireAuthorization();
+            var products = app.MapGroup("/api/v1/products").RequireAuthorization();
 
             products.MapGet("/", async (string? search, string? category, string? brand, ProductStatus? status,
                     ClaimsPrincipal user, IProductService productService, CancellationToken cancellationToken) =>
@@ -72,7 +72,7 @@ namespace GoatStore.API.Server.Products
 
         private static IResult ToCreatedResult(ProductResponseDto result) =>
             result.IsSuccess && result.Product is { } product
-                ? Results.Created($"/api/products/{product.Id}", result)
+                ? Results.Created($"/api/v1/products/{product.Id}", result)
                 : ToHttpResult(result);
 
         private static IResult ToHttpResult(ProductResponseDto result) => result.Error switch

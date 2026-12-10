@@ -13,7 +13,7 @@ namespace LogWindowUI.Services
 
     public class ReportApiClient : IReportApiClient
     {
-        private const string BasePath = "api/reports";
+        private const string BasePath = "api/v1/reports";
 
         private readonly HttpClient _httpClient;
 

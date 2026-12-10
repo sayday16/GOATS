@@ -1,4 +1,4 @@
-using GoatStore.Core.DTOs;
+﻿using GoatStore.Core.DTOs;
 using GoatStore.Core.Services;
 using GoatStore.DataAccess;
 using GoatStore.DataAccess.Entities;
@@ -745,6 +745,61 @@ namespace GoatStore.Core.Tests
             var result = await CreateService().UpdateAsync(store.Id, product.Id, request);
 
             Assert.Equal(ProductStatus.InStock, result.Product?.Status);
+        }
+
+        private Task<ProductResponseDto> UpdateWithVersionAsync(Guid storeId, Guid productId, int? version)
+        {
+            var request = ValidRequest("New title");
+            request.Version = version;
+            return CreateService().UpdateAsync(storeId, productId, request);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_StaleVersion_ReturnsConflict()
+        {
+            var store = _db.AddStore();
+            var product = _db.AddProduct(store.Id);
+            await UpdateWithVersionAsync(store.Id, product.Id, 0);
+
+            var result = await UpdateWithVersionAsync(store.Id, product.Id, 0);
+
+            Assert.Equal(ProductError.Conflict, result.Error);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_StaleVersion_KeepsFirstEdit()
+        {
+            var store = _db.AddStore();
+            var product = _db.AddProduct(store.Id);
+            await UpdateWithVersionAsync(store.Id, product.Id, 0);
+            var request = ValidRequest("Second edit");
+            request.Version = 0;
+
+            await CreateService().UpdateAsync(store.Id, product.Id, request);
+
+            Assert.Equal("New title", Query(c => c.Products.Single().Title));
+        }
+
+        [Fact]
+        public async Task UpdateAsync_CurrentVersion_Succeeds()
+        {
+            var store = _db.AddStore();
+            var product = _db.AddProduct(store.Id);
+
+            var result = await UpdateWithVersionAsync(store.Id, product.Id, 0);
+
+            Assert.True(result.IsSuccess);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_Success_ReturnsIncrementedVersion()
+        {
+            var store = _db.AddStore();
+            var product = _db.AddProduct(store.Id);
+
+            var result = await UpdateWithVersionAsync(store.Id, product.Id, null);
+
+            Assert.Equal(1, result.Product!.Version);
         }
     }
 }

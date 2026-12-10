@@ -1,4 +1,4 @@
-using GoatStore.Core.DTOs;
+﻿using GoatStore.Core.DTOs;
 using GoatStore.Core.Interfaces;
 using GoatStore.DataAccess;
 using GoatStore.DataAccess.Entities;
@@ -125,13 +125,17 @@ namespace GoatStore.Core.Services
             if (product.Status == ProductStatus.Sold && product.IsUnique)
                 return Fail(ProductError.Conflict, "Проданий товар не можна змінювати.");
 
+            if (request.Version is { } expectedVersion && expectedVersion != product.Version)
+                return ChangedMeanwhile();
+
             if (await SkuTakenAsync(storeId, fields.Sku, exceptProductId: productId, cancellationToken))
                 return SkuConflict();
 
             var updated = await _context.Products
                 .Where(p => p.Id == productId && p.StoreId == storeId
-                    && p.Quantity == product.Quantity && p.Status == product.Status)
+                    && p.Quantity == product.Quantity && p.Status == product.Status && p.Version == product.Version)
                 .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(p => p.Version, p => p.Version + 1)
                     .SetProperty(p => p.Title, fields.Title)
                     .SetProperty(p => p.Brand, fields.Brand)
                     .SetProperty(p => p.Size, fields.Size)
@@ -293,7 +297,8 @@ namespace GoatStore.Core.Services
             ReservedQuantity = product.ReservedQuantity,
             LowStockThreshold = product.LowStockThreshold,
             CreatedAt = product.CreatedAt,
-            SoldDate = product.SoldDate
+            SoldDate = product.SoldDate,
+            Version = product.Version
         };
 
         private static ProductResponseDto NotFound() =>

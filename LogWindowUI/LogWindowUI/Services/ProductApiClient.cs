@@ -18,7 +18,7 @@ namespace LogWindowUI.Services
     // Магазин береться з токена на сервері, тому storeId клієнт не передає
     public class ProductApiClient : IProductApiClient
     {
-        private const string BasePath = "api/products";
+        private const string BasePath = "api/v1/products";
 
         private readonly HttpClient _httpClient;
 

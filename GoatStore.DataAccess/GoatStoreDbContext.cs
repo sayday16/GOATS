@@ -1,4 +1,4 @@
-﻿using GoatStore.DataAccess.Entities;
+using GoatStore.DataAccess.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace GoatStore.DataAccess
@@ -11,10 +11,20 @@ namespace GoatStore.DataAccess
         public DbSet<Sale> Sales { get; set; }
         public DbSet<SaleItem> SaleItems { get; set; }
 
+        private readonly ICurrentStore? _currentStore;
+
         public GoatStoreDbContext(DbContextOptions<GoatStoreDbContext> options)
             : base(options)
         {
         }
+
+        public GoatStoreDbContext(DbContextOptions<GoatStoreDbContext> options, ICurrentStore currentStore)
+            : base(options)
+        {
+            _currentStore = currentStore;
+        }
+
+        private Guid? CurrentStoreId => _currentStore?.StoreId;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -31,6 +41,9 @@ namespace GoatStore.DataAccess
             modelBuilder.Entity<User>()
                 .Property(u => u.Role)
                 .HasConversion<string>();
+
+            modelBuilder.Entity<User>()
+                .HasQueryFilter(u => CurrentStoreId == null || u.StoreId == CurrentStoreId);
 
             modelBuilder.Entity<Product>(entity =>
             {
@@ -50,6 +63,8 @@ namespace GoatStore.DataAccess
 
                 entity.HasIndex(p => new { p.StoreId, p.Status });
                 entity.HasIndex(p => new { p.StoreId, p.Quantity });
+
+                entity.HasQueryFilter(p => CurrentStoreId == null || p.StoreId == CurrentStoreId);
             });
 
             modelBuilder.Entity<Sale>(entity =>
@@ -61,6 +76,12 @@ namespace GoatStore.DataAccess
 
                 entity.HasIndex(s => new { s.StoreId, s.Number }).IsUnique();
                 entity.HasIndex(s => new { s.StoreId, s.CreatedAt });
+                entity.Property(s => s.IdempotencyKey).HasMaxLength(100);
+                entity.HasIndex(s => new { s.StoreId, s.IdempotencyKey })
+                    .IsUnique()
+                    .HasFilter("\"IdempotencyKey\" IS NOT NULL");
+
+                entity.HasQueryFilter(s => CurrentStoreId == null || s.StoreId == CurrentStoreId);
 
                 entity.HasOne(s => s.Store)
                     .WithMany()
@@ -83,6 +104,8 @@ namespace GoatStore.DataAccess
                 entity.Property(i => i.Id).ValueGeneratedOnAdd();
                 entity.Property(i => i.UnitPrice).HasPrecision(18, 2);
                 entity.Property(i => i.PurchasePrice).HasPrecision(18, 2);
+
+                entity.HasQueryFilter(i => CurrentStoreId == null || i.Sale!.StoreId == CurrentStoreId);
 
                 entity.HasOne(i => i.Product)
                     .WithMany()

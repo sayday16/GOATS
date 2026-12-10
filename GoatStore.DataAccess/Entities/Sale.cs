@@ -1,4 +1,4 @@
-namespace GoatStore.DataAccess.Entities
+﻿namespace GoatStore.DataAccess.Entities
 {
     public enum PaymentMethod
     {
@@ -14,6 +14,7 @@ namespace GoatStore.DataAccess.Entities
         public PaymentMethod PaymentMethod { get; set; }
         public decimal Discount { get; set; }
         public DateTime CreatedAt { get; set; }
+        public string? IdempotencyKey { get; set; }
         public Guid StoreId { get; set; }
         public Store? Store { get; set; }
         public Guid SoldByUserId { get; set; }

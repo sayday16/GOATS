@@ -35,7 +35,7 @@ namespace LogWindowUI.Tests
 
             await CreateClient(handler).GetAllAsync(new ProductFilterDto { Search = " худі ", Category = "Одяг", Status = ProductStatus.InStock });
 
-            Assert.Equal("GET /api/products?search=%D1%85%D1%83%D0%B4%D1%96&category=%D0%9E%D0%B4%D1%8F%D0%B3&status=InStock", SentRequest(handler));
+            Assert.Equal("GET /api/v1/products?search=%D1%85%D1%83%D0%B4%D1%96&category=%D0%9E%D0%B4%D1%8F%D0%B3&status=InStock", SentRequest(handler));
         }
 
         [Fact]
@@ -45,7 +45,7 @@ namespace LogWindowUI.Tests
 
             await CreateClient(handler).GetAllAsync();
 
-            Assert.Equal("GET /api/products", SentRequest(handler));
+            Assert.Equal("GET /api/v1/products", SentRequest(handler));
         }
 
         [Fact]
@@ -83,7 +83,7 @@ namespace LogWindowUI.Tests
 
             await CreateClient(handler).CreateAsync(Request());
 
-            Assert.Equal("POST /api/products", SentRequest(handler));
+            Assert.Equal("POST /api/v1/products", SentRequest(handler));
         }
 
         [Fact]
@@ -103,7 +103,7 @@ namespace LogWindowUI.Tests
 
             await CreateClient(handler).UpdateAsync(ProductId, Request());
 
-            Assert.Equal($"PUT /api/products/{ProductId}", SentRequest(handler));
+            Assert.Equal($"PUT /api/v1/products/{ProductId}", SentRequest(handler));
         }
 
         [Fact]

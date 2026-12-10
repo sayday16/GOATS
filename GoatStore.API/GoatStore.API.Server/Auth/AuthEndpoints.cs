@@ -9,7 +9,7 @@ namespace GoatStore.API.Server.Auth
     {
         public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder app)
         {
-            var auth = app.MapGroup("/api/auth");
+            var auth = app.MapGroup("/api/v1/auth");
 
             auth.MapPost("/register", async (RegisterRequestDto request, IAuthService authService, JwtTokenService tokens, AuditLog audit, CancellationToken cancellationToken) =>
                 {

@@ -22,6 +22,8 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
     ?? throw new InvalidOperationException(
         "Не задано ConnectionStrings:DefaultConnection. Задайте його через dotnet user-secrets (див. README).");
 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentStore, HttpCurrentStore>();
 builder.Services.AddDbContext<GoatStoreDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IProductService, ProductService>();

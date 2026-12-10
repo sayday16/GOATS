@@ -30,7 +30,7 @@ public class AuditLogTests : IClassFixture<TestApplicationFactory>
         var client = CreateClient();
         var email = ApiTestHelpers.UniqueEmail("owner");
         await client.RegisterAndLoginAsync(email, ApiTestHelpers.OwnerRole, ApiTestHelpers.UniqueStoreName());
-        await client.PostAsJsonAsync("/api/auth/login", new { Email = email, Password = "wrong-password-123" });
+        await client.PostAsJsonAsync("/api/v1/auth/login", new { Email = email, Password = "wrong-password-123" });
         return email;
     }
 
@@ -99,7 +99,7 @@ public class AuditLogTests : IClassFixture<TestApplicationFactory>
         var client = await LoggedInOwnerAsync();
         var productId = await client.CreateProductAsync();
 
-        await client.PostAsJsonAsync("/api/sales", new { Items = new[] { new { ProductId = productId, Quantity = 1 } }, PaymentMethod = 0 });
+        await client.PostAsJsonAsync("/api/v1/sales", new { Items = new[] { new { ProductId = productId, Quantity = 1 } }, PaymentMethod = 0 });
 
         Assert.Contains(AuditEntries(), e => e.Message.StartsWith("Sale") && e.Message.Contains("created") && e.Message.Contains("receipt 1,"));
     }
@@ -110,9 +110,9 @@ public class AuditLogTests : IClassFixture<TestApplicationFactory>
         var client = await LoggedInOwnerAsync();
         var productId = await client.CreateProductAsync();
         var request = new { Items = new[] { new { ProductId = productId, Quantity = 1 } }, PaymentMethod = 0 };
-        await client.PostAsJsonAsync("/api/sales", request);
+        await client.PostAsJsonAsync("/api/v1/sales", request);
 
-        await client.PostAsJsonAsync("/api/sales", request);
+        await client.PostAsJsonAsync("/api/v1/sales", request);
 
         Assert.Contains(AuditEntries(), e => e.Level == LogLevel.Warning && e.Message.StartsWith("Sale not"));
     }
@@ -122,9 +122,9 @@ public class AuditLogTests : IClassFixture<TestApplicationFactory>
     {
         var client = await LoggedInOwnerAsync();
 
-        await client.GetAsync("/api/products");
+        await client.GetAsync("/api/v1/products");
 
-        Assert.Contains(_logs.Entries, e => e.Message.Contains("/api/products") && e.Message.Contains("responded 200"));
+        Assert.Contains(_logs.Entries, e => e.Message.Contains("/api/v1/products") && e.Message.Contains("responded 200"));
     }
 
     [Theory]

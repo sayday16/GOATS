@@ -1,4 +1,4 @@
-using GoatStore.Core.DTOs;
+﻿using GoatStore.Core.DTOs;
 using GoatStore.Core.Services;
 using GoatStore.DataAccess;
 using GoatStore.DataAccess.Entities;
@@ -38,6 +38,9 @@ namespace GoatStore.Core.Tests
 
         private Task<SaleResponseDto> SellAsync(decimal discount, params CreateSaleItemDto[] items) =>
             CreateService().CreateAsync(_store.Id, _user.Id, new CreateSaleRequestDto { Items = items.ToList(), Discount = discount });
+
+        private Task<SaleResponseDto> SellWithKeyAsync(Product product, string? key, Guid? storeId = null) =>
+            CreateService().CreateAsync(storeId ?? _store.Id, _user.Id, new CreateSaleRequestDto { Items = [Line(product)], IdempotencyKey = key });
 
         private Product AddStocked(int quantity, string title = "Футболка Basic")
         {
@@ -638,6 +641,112 @@ namespace GoatStore.Core.Tests
                 new ReturnSaleRequestDto { Items = [new ReturnItemDto { SaleItemId = sale.Items[0].Id }] });
 
             Assert.Equal(SaleError.NotFound, result.Error);
+        }
+
+        [Fact]
+        public async Task CreateAsync_SameIdempotencyKeyTwice_ReturnsSameNumber()
+        {
+            var product = _db.AddProduct(_store.Id);
+            var first = await SellWithKeyAsync(product, "key-1");
+
+            var second = await SellWithKeyAsync(product, "key-1");
+
+            Assert.Equal(first.Sale!.Number, second.Sale!.Number);
+        }
+
+        [Fact]
+        public async Task CreateAsync_SameIdempotencyKeyTwice_SecondIsReplay()
+        {
+            var product = _db.AddProduct(_store.Id);
+            await SellWithKeyAsync(product, "key-1");
+
+            var second = await SellWithKeyAsync(product, "key-1");
+
+            Assert.True(second.IsReplay);
+        }
+
+        [Fact]
+        public async Task CreateAsync_SameIdempotencyKeyTwice_SavesOneSale()
+        {
+            var product = AddStocked(5);
+            await SellWithKeyAsync(product, "key-1");
+
+            await SellWithKeyAsync(product, "key-1");
+
+            Assert.Equal(1, Query(c => c.Sales.Count()));
+        }
+
+        [Fact]
+        public async Task CreateAsync_SameIdempotencyKeyTwice_TakesStockOnce()
+        {
+            var product = AddStocked(5);
+            await SellWithKeyAsync(product, "key-1");
+
+            await SellWithKeyAsync(product, "key-1");
+
+            Assert.Equal(4, Query(c => c.Products.Single(p => p.Id == product.Id).Quantity));
+        }
+
+        [Fact]
+        public async Task CreateAsync_DifferentIdempotencyKeys_SavesTwoSales()
+        {
+            var product = AddStocked(5);
+            await SellWithKeyAsync(product, "key-1");
+
+            await SellWithKeyAsync(product, "key-2");
+
+            Assert.Equal(2, Query(c => c.Sales.Count()));
+        }
+
+        [Fact]
+        public async Task CreateAsync_SameIdempotencyKeyInOtherStore_IsNotReplay()
+        {
+            var otherStore = _db.AddStore("Other Store");
+            await SellWithKeyAsync(_db.AddProduct(_store.Id), "key-1");
+
+            var other = await SellWithKeyAsync(_db.AddProduct(otherStore.Id), "key-1", otherStore.Id);
+
+            Assert.False(other.IsReplay);
+        }
+
+        [Fact]
+        public async Task CreateAsync_IdempotencyKeyTooLong_ReturnsValidationError()
+        {
+            var product = _db.AddProduct(_store.Id);
+
+            var result = await SellWithKeyAsync(product, new string('k', SaleService.MaxIdempotencyKeyLength + 1));
+
+            Assert.Equal(SaleError.Validation, result.Error);
+        }
+
+        [Fact]
+        public async Task CreateAsync_IdempotencyKeyBlank_ReturnsValidationError()
+        {
+            var product = _db.AddProduct(_store.Id);
+
+            var result = await SellWithKeyAsync(product, "  ");
+
+            Assert.Equal(SaleError.Validation, result.Error);
+        }
+
+        [Fact]
+        public async Task CreateAsync_WithIdempotencyKey_SavesKey()
+        {
+            var product = _db.AddProduct(_store.Id);
+
+            await SellWithKeyAsync(product, "key-1");
+
+            Assert.Equal("key-1", Query(c => c.Sales.Single().IdempotencyKey));
+        }
+
+        [Fact]
+        public async Task CreateAsync_PartOfStock_IncrementsProductVersion()
+        {
+            var product = AddStocked(5);
+
+            await SellAsync(Line(product));
+
+            Assert.Equal(1, Query(c => c.Products.Single(p => p.Id == product.Id).Version));
         }
     }
 }

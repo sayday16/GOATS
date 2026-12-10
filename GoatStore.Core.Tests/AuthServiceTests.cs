@@ -1,4 +1,4 @@
-using GoatStore.Core.DTOs;
+﻿using GoatStore.Core.DTOs;
 using GoatStore.Core.Services;
 using GoatStore.DataAccess;
 using GoatStore.DataAccess.Entities;
@@ -694,6 +694,28 @@ namespace GoatStore.Core.Tests
             var result = await CreateService().GetUserAsync(Guid.NewGuid());
 
             Assert.StartsWith("Сесія недійсна", result.Message);
+        }
+
+        [Fact]
+        public async Task LoginAsync_ContextFilteredToOtherStore_Succeeds()
+        {
+            await CreateService().RegisterAsync(AdminRequest());
+            var service = new AuthService(_db.CreateContext(Guid.NewGuid()));
+
+            var result = await service.LoginAsync(new LoginRequestDto { Email = "owner@test.com", Password = "password123" });
+
+            Assert.True(result.IsSuccess);
+        }
+
+        [Fact]
+        public async Task RegisterAsync_EmailTakenInOtherStore_ContextFiltered_Fails()
+        {
+            await CreateService().RegisterAsync(AdminRequest());
+            var service = new AuthService(_db.CreateContext(Guid.NewGuid()));
+
+            var result = await service.RegisterAsync(AdminRequest(storeName: "OtherShop"));
+
+            Assert.False(result.IsSuccess);
         }
     }
 }

@@ -32,6 +32,7 @@ namespace GoatStore.DataAccess.Entities
         public ProductStatus Status { get; set; } = ProductStatus.InStock;
         public DateTime CreatedAt { get; set; }
         public DateTime? SoldDate { get; set; }
+        public int Version { get; set; }
         public Guid StoreId { get; set; }
         public Store? Store { get; set; }
     }
