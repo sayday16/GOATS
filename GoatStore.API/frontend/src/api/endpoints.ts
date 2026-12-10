@@ -1,5 +1,5 @@
 import { apiRequest } from './client';
-import type { AuthResponse, UserRole, CreateOrderRequest, Product, ProductResponse, SaleResponse, Sale, SaleStatus } from './types';
+import type { AuthResponse, UserRole, CreateOrderRequest, Product, ProductFilterOptions, ProductResponse, SaveProductRequest, SaleResponse, Sale, SaleStatus } from './types';
 
 export const login = (email: string, password: string) =>
   apiRequest<AuthResponse>('/auth/login', { method: 'POST', body: { email, password } });
@@ -31,6 +31,18 @@ export function getProducts(query: ProductQuery, signal?: AbortSignal) {
 
 export const getProduct = (id: string, signal?: AbortSignal) =>
   apiRequest<ProductResponse>(`/products/${encodeURIComponent(id)}`, { signal });
+
+export const getProductFilters = (signal?: AbortSignal) =>
+  apiRequest<ProductFilterOptions>('/products/filters', { signal });
+
+export const createProduct = (request: SaveProductRequest) =>
+  apiRequest<ProductResponse>('/products', { method: 'POST', body: request });
+
+export const updateProduct = (id: string, request: SaveProductRequest) =>
+  apiRequest<ProductResponse>(`/products/${encodeURIComponent(id)}`, { method: 'PUT', body: request });
+
+export const deleteProduct = (id: string) =>
+  apiRequest<ProductResponse>(`/products/${encodeURIComponent(id)}`, { method: 'DELETE' });
 
 export function getSales(status: SaleStatus | undefined, signal?: AbortSignal) {
   const suffix = status === undefined ? '' : `?status=${status}`;

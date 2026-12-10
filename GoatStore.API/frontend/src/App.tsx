@@ -5,6 +5,7 @@ import { LoginPage } from './pages/LoginPage';
 import { NewOrderPage } from './pages/NewOrderPage';
 import { OrderPage } from './pages/OrderPage';
 import { OrdersPage } from './pages/OrdersPage';
+import { ProductFormPage } from './pages/ProductFormPage';
 import { ProductPage } from './pages/ProductPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { StockPage } from './pages/StockPage';
@@ -18,7 +19,9 @@ export function AppRoutes() {
       <Route path="/register" element={<RegisterPage />} />
       <Route element={session ? <Layout /> : <Navigate to="/login" replace />}>
         <Route path="/stock" element={<StockPage />} />
+        <Route path="/stock/new" element={<ProductFormPage />} />
         <Route path="/stock/:id" element={<ProductPage />} />
+        <Route path="/stock/:id/edit" element={<ProductFormPage />} />
         <Route path="/orders" element={<OrdersPage />} />
         <Route path="/orders/new" element={<NewOrderPage />} />
         <Route path="/orders/:number" element={<OrderPage />} />

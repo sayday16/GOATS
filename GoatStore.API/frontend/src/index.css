@@ -130,3 +130,12 @@ input:focus { outline: 2px solid var(--lime); outline-offset: 1px; }
 .hint { margin: 0; color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
 .auth-switch { text-align: center; color: var(--muted); margin-top: 16px; }
 .auth-switch a { color: var(--lime); font-weight: 600; }
+
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.button-small { min-height: 40px; padding: 8px 14px; font-size: 0.85rem; }
+.button-secondary { background: transparent; color: var(--paper); border: 1px solid var(--ink-3); }
+.actions-secondary { margin-top: 12px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.tag { font-size: 0.7rem; padding: 1px 6px; border: 1px solid var(--ink-3); border-radius: 4px; color: var(--muted); }
+.tag-warn { border-color: var(--warn); color: var(--warn); }

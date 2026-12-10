@@ -95,3 +95,22 @@ export interface CreateOrderRequest {
   customerName?: string;
   customerPhone?: string;
 }
+
+export interface SaveProductRequest {
+  title: string;
+  brand: string;
+  size: string;
+  category: string;
+  condition: ProductCondition;
+  sku?: string;
+  purchasePrice: number;
+  salePrice: number;
+  isUnique: boolean;
+  quantity: number;
+  version?: number;
+}
+
+export interface ProductFilterOptions {
+  categories: string[];
+  brands: string[];
+}

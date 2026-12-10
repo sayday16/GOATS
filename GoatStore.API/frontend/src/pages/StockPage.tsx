@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { getProducts } from '../api/endpoints';
-import { ProductStatus } from '../api/types';
+import { ProductCondition, ProductStatus } from '../api/types';
+import { isAdmin } from '../auth/session';
+import { useSession } from '../auth/useSession';
 import { Message } from '../components/Layout';
 import { formatMoney, freeQuantity } from '../format';
 import { useLoad } from '../useLoad';
 
 export function StockPage() {
+  const session = useSession();
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [showSold, setShowSold] = useState(false);
@@ -22,7 +25,10 @@ export function StockPage() {
 
   return (
     <section>
-      <h1 className="page-title">Склад</h1>
+      <div className="page-head">
+        <h1 className="page-title">Склад</h1>
+        {isAdmin(session) && <Link to="/stock/new" className="button button-small button-primary">+ Річ</Link>}
+      </div>
       <input
         className="search"
         type="search"
@@ -45,6 +51,11 @@ export function StockPage() {
                 <span className="row-main">
                   <span className="row-title">{product.title}</span>
                   <span className="row-sub">{product.brand} · {product.size}{product.sku ? ` · ${product.sku}` : ''}</span>
+                  <span className="row-tags">
+                    <span className="tag">{product.condition === ProductCondition.New ? 'Новий' : 'Вживаний'}</span>
+                    {product.isUnique && <span className="tag">Унікальна</span>}
+                    {product.isLowStock && <span className="tag tag-warn">Мало</span>}
+                  </span>
                 </span>
                 <span className="row-side">
                   <span className="row-price">{formatMoney(product.salePrice)}</span>
