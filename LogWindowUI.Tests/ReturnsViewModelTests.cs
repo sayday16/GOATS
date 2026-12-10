@@ -413,5 +413,21 @@ namespace LogWindowUI.Tests
             vm.FindSaleCommand.Execute(null);
             return vm;
         }
+
+        [Theory]
+        [InlineData(PaymentMethod.Card, "Картка")]
+        [InlineData(PaymentMethod.Cash, "Готівка")]
+        [InlineData(PaymentMethod.CashOnDelivery, "Накладений платіж")]
+        public void SalePaymentText_PaymentMethod_ShowsName(PaymentMethod method, string expected)
+        {
+            var vm = CreateViewModel();
+            var sale = SampleSale();
+            sale.PaymentMethod = method;
+            _saleApi.GetResponse = new SaleResponseDto { IsSuccess = true, Sale = sale };
+            vm.ReceiptNumberInput = "15";
+            vm.FindSaleCommand.Execute(null);
+
+            Assert.Equal(expected, vm.SalePaymentText);
+        }
     }
 }

@@ -71,7 +71,12 @@ namespace GoatStore.DataAccess
             {
                 entity.Property(s => s.Id).ValueGeneratedOnAdd();
                 entity.Property(s => s.PaymentMethod).HasConversion<string>().HasMaxLength(20);
-                entity.Property(s => s.Channel).HasMaxLength(50);
+                entity.Property(s => s.Channel).HasConversion<string>().HasMaxLength(50);
+                entity.Property(s => s.Status).HasConversion<string>().HasMaxLength(20);
+                entity.Property(s => s.CustomerName).HasMaxLength(100);
+                entity.Property(s => s.CustomerPhone).HasMaxLength(30);
+                entity.Property(s => s.TrackingNumber).HasMaxLength(50);
+                entity.HasIndex(s => new { s.StoreId, s.Status });
                 entity.Property(s => s.Discount).HasPrecision(18, 2);
 
                 entity.HasIndex(s => new { s.StoreId, s.Number }).IsUnique();

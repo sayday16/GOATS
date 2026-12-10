@@ -125,6 +125,9 @@ namespace GoatStore.Core.Services
             if (product.Status == ProductStatus.Sold && product.IsUnique)
                 return Fail(ProductError.Conflict, "Проданий товар не можна змінювати.");
 
+            if (request.Quantity < product.ReservedQuantity)
+                return Fail(ProductError.Conflict, $"Заброньовано {product.ReservedQuantity} шт.: кількість не може бути меншою.");
+
             if (request.Version is { } expectedVersion && expectedVersion != product.Version)
                 return ChangedMeanwhile();
 
@@ -133,7 +136,8 @@ namespace GoatStore.Core.Services
 
             var updated = await _context.Products
                 .Where(p => p.Id == productId && p.StoreId == storeId
-                    && p.Quantity == product.Quantity && p.Status == product.Status && p.Version == product.Version)
+                    && p.Quantity == product.Quantity && p.Status == product.Status && p.Version == product.Version
+                    && p.ReservedQuantity == product.ReservedQuantity)
                 .ExecuteUpdateAsync(setters => setters
                     .SetProperty(p => p.Version, p => p.Version + 1)
                     .SetProperty(p => p.Title, fields.Title)

@@ -14,6 +14,9 @@ namespace GoatStore.Core.DTOs
         public List<CreateSaleItemDto> Items { get; set; } = [];
         public PaymentMethod PaymentMethod { get; set; } = PaymentMethod.Card;
         public decimal Discount { get; set; }
+        public SaleChannel Channel { get; set; } = SaleChannel.Store;
+        public string? CustomerName { get; set; }
+        public string? CustomerPhone { get; set; }
 
         [JsonIgnore]
         public string? IdempotencyKey { get; set; }
@@ -34,14 +37,25 @@ namespace GoatStore.Core.DTOs
     {
         public Guid Id { get; set; }
         public int Number { get; set; }
-        public string Channel { get; set; } = string.Empty;
+        public SaleChannel Channel { get; set; }
+        public SaleStatus Status { get; set; }
         public PaymentMethod PaymentMethod { get; set; }
         public decimal Subtotal { get; set; }
         public decimal Discount { get; set; }
         public decimal Total { get; set; }
         public decimal RefundedTotal { get; set; }
         public DateTime CreatedAt { get; set; }
+        public DateTime? ReceivedAt { get; set; }
+        public string? CustomerName { get; set; }
+        public string? CustomerPhone { get; set; }
+        public string? TrackingNumber { get; set; }
         public IReadOnlyList<SaleItemDto> Items { get; set; } = [];
+    }
+
+    public class ChangeSaleStatusRequestDto
+    {
+        public SaleStatus Status { get; set; }
+        public string? TrackingNumber { get; set; }
     }
 
     public class ReturnItemDto

@@ -1,4 +1,4 @@
-using GoatStore.Core.DTOs;
+﻿using GoatStore.Core.DTOs;
 using GoatStore.Core.Interfaces;
 using GoatStore.DataAccess;
 using GoatStore.DataAccess.Entities;
@@ -48,10 +48,10 @@ namespace GoatStore.Core.Services
             var yearSales = await _context.Sales
                 .AsNoTracking()
                 .Include(s => s.Items).ThenInclude(i => i.Product)
-                .Where(s => s.StoreId == storeId && s.CreatedAt >= yearStart)
+                .Where(s => s.StoreId == storeId && s.Status == SaleStatus.Received && s.ReceivedAt >= yearStart)
                 .ToListAsync(cancellationToken);
 
-            var monthSales = yearSales.Where(s => s.CreatedAt >= monthStart).ToList();
+            var monthSales = yearSales.Where(s => s.ReceivedAt >= monthStart).ToList();
 
             var monthRevenue = monthSales.Sum(SaleMath.Revenue);
             var monthKeptReceipts = monthSales.Count(s => s.Items.Any(i => i.Quantity > i.ReturnedQuantity));
@@ -75,12 +75,12 @@ namespace GoatStore.Core.Services
                 TopBrands = BuildTopBrands(monthSales),
                 StaleProducts = await GetStaleProductsAsync(storeId, now, cancellationToken),
                 RecentOperations = yearSales
-                    .OrderByDescending(s => s.CreatedAt)
+                    .OrderByDescending(s => s.ReceivedAt)
                     .Take(ListSize)
                     .Select(s => new RecentOperationDto
                     {
                         Number = s.Number,
-                        CreatedAt = s.CreatedAt,
+                        CreatedAt = s.ReceivedAt!.Value,
                         Total = SaleMath.Total(s),
                         PaymentMethod = s.PaymentMethod,
                         HasReturns = s.Items.Any(i => i.ReturnedQuantity > 0)

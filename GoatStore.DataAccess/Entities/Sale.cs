@@ -3,17 +3,42 @@
     public enum PaymentMethod
     {
         Card,
-        Cash
+        Cash,
+        CashOnDelivery
+    }
+
+    public enum SaleChannel
+    {
+        Store,
+        Olx,
+        Instagram,
+        Shafa,
+        Other
+    }
+
+    public enum SaleStatus
+    {
+        New,
+        Confirmed,
+        Shipped,
+        Received,
+        Refused,
+        Cancelled
     }
 
     public class Sale
     {
         public Guid Id { get; set; }
         public int Number { get; set; }
-        public string Channel { get; set; } = "Каса";
+        public SaleChannel Channel { get; set; } = SaleChannel.Store;
+        public SaleStatus Status { get; set; } = SaleStatus.Received;
         public PaymentMethod PaymentMethod { get; set; }
         public decimal Discount { get; set; }
         public DateTime CreatedAt { get; set; }
+        public DateTime? ReceivedAt { get; set; }
+        public string? CustomerName { get; set; }
+        public string? CustomerPhone { get; set; }
+        public string? TrackingNumber { get; set; }
         public string? IdempotencyKey { get; set; }
         public Guid StoreId { get; set; }
         public Store? Store { get; set; }

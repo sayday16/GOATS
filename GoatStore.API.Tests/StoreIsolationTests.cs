@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using Xunit;
@@ -141,5 +141,25 @@ public class StoreIsolationTests : IClassFixture<TestApplicationFactory>
         var response = await _client.PostAsJsonAsync("/api/v1/auth/login", new { Email = email, ApiTestHelpers.Password });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task PostStatus_OfOtherStore_ReturnsNotFound()
+    {
+        var foreign = await SetUpForeignStoreAsync();
+
+        var response = await _client.PostAsJsonAsync($"/api/v1/sales/{foreign.SaleNumber}/status", new { Status = 5 });
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetSales_OtherStoreHasSales_ReturnsEmptyList()
+    {
+        await SetUpForeignStoreAsync();
+
+        var sales = await _client.GetFromJsonAsync<JsonArray>("/api/v1/sales");
+
+        Assert.Empty(sales!);
     }
 }
