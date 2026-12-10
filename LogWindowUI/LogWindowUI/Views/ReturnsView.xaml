@@ -3,197 +3,186 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             Background="#F4F6F9"
+             FontFamily="{StaticResource BodyFont}"
+             Background="{StaticResource InkBrush}"
              mc:Ignorable="d"
              d:DesignHeight="900" d:DesignWidth="1190">
 
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
-        <Style x:Key="RoundedButtonStyle" TargetType="Button">
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="8">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+        <Style x:Key="PanelRowLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="{StaticResource PanelMutedBrush}"/>
+        </Style>
+        <Style x:Key="PanelRowValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
         </Style>
     </UserControl.Resources>
 
-    <Grid Margin="24,20">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="380"/>
+        </Grid.ColumnDefinitions>
 
-        <Border Grid.Row="0" Background="White" CornerRadius="14" BorderBrush="#E2E8F0" BorderThickness="1" Padding="24">
-            <Grid>
+        <Grid Grid.Column="0" Margin="40,28,32,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0" Margin="0,0,0,24">
+                <TextBlock Text="ПОВЕРНЕННЯ" Style="{StaticResource PageTitle}" FontSize="56"/>
+                <TextBlock Text="Введіть номер чека, щоб знайти позиції для повного або часткового повернення" Style="{StaticResource SubText}" Margin="0,6,0,0"/>
+            </StackPanel>
+
+            <Grid Grid.Row="1" Margin="0,0,0,16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="Повернення товару" FontSize="20" FontWeight="Bold" Foreground="#0F172A"/>
-                    <TextBlock Text="Введіть номер чека, щоб знайти позиції для повного або часткового повернення"
-                               Foreground="#64748B" FontSize="13" Margin="0,4,0,0"/>
-                </StackPanel>
-
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="220" Height="42" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12,0" Margin="0,0,12,0">
-                        <TextBox Text="{Binding ReceiptNumberInput, UpdateSourceTrigger=PropertyChanged}"
-                                 Background="Transparent" BorderThickness="0" VerticalAlignment="Center"
-                                 FontSize="14" Foreground="#1E293B">
+                <Border BorderBrush="{StaticResource PaperBrush}" BorderThickness="2,2,0,2" Height="54">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="#" FontFamily="{StaticResource DisplayFont}" FontWeight="Black" FontSize="20"
+                                   Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" Margin="18,0,12,0"/>
+                        <TextBox Grid.Column="1" Style="{StaticResource BareInput}" Tag="НОМЕР ЧЕКА" FontSize="17" Margin="0,0,12,0"
+                                 Text="{Binding ReceiptNumberInput, UpdateSourceTrigger=PropertyChanged}">
                             <TextBox.InputBindings>
                                 <KeyBinding Key="Enter" Command="{Binding FindSaleCommand}"/>
                             </TextBox.InputBindings>
                         </TextBox>
-                    </Border>
-                    <Button Width="140" Height="42" Background="#3B82F6" BorderThickness="0" Cursor="Hand"
-                            Style="{StaticResource RoundedButtonStyle}" Command="{Binding FindSaleCommand}">
-                        <TextBlock Text="Знайти чек" Foreground="White" FontWeight="SemiBold" FontSize="14"/>
-                    </Button>
-                </StackPanel>
-            </Grid>
-        </Border>
-
-        <Border Grid.Row="1" Background="#ECFDF5" BorderBrush="#A7F3D0" BorderThickness="1" CornerRadius="10"
-                Padding="16,12" Margin="0,16,0,0"
-                Visibility="{Binding HasStatusMessage, Converter={StaticResource BoolToVis}}">
-            <TextBlock Text="{Binding StatusMessage}" Foreground="#065F46" FontWeight="SemiBold" FontSize="14"/>
-        </Border>
-
-        <Grid Grid.Row="2" Margin="0,16,0,0" Visibility="{Binding HasSale, Converter={StaticResource BoolToVis}}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="360"/>
-            </Grid.ColumnDefinitions>
-
-            <Border Grid.Column="0" Background="White" CornerRadius="14" BorderBrush="#E2E8F0" BorderThickness="1" Padding="24">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-
-                    <StackPanel Grid.Row="0" Margin="0,0,0,16">
-                        <TextBlock Text="{Binding SaleHeaderText}" FontSize="18" FontWeight="Bold" Foreground="#0F172A"/>
-                        <TextBlock FontSize="12" Foreground="#94A3B8" Margin="0,4,0,0">
-                            <Run Text="{Binding SaleDateText, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding SalePaymentText, Mode=OneWay}"/>
-                        </TextBlock>
-                    </StackPanel>
-
-                    <Grid Grid.Row="1" Margin="0,0,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="2.2*"/>
-                            <ColumnDefinition Width="1.2*"/>
-                            <ColumnDefinition Width="1.2*"/>
-                            <ColumnDefinition Width="1*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="ТОВАР" Foreground="#94A3B8" FontSize="11" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="1" Text="ДОСТУПНО" Foreground="#94A3B8" FontSize="11" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="2" Text="ДО ПОВЕРНЕННЯ" Foreground="#94A3B8" FontSize="11" FontWeight="SemiBold"/>
-                        <TextBlock Grid.Column="3" Text="СУМА" Foreground="#94A3B8" FontSize="11" FontWeight="SemiBold"/>
                     </Grid>
+                </Border>
+                <Button Grid.Column="1" Content="ЗНАЙТИ ЧЕК" Command="{Binding FindSaleCommand}"
+                        Style="{StaticResource LightButton}" MinHeight="54" Padding="28,0"/>
+            </Grid>
 
-                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding Items}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border BorderBrush="#F1F5F9" BorderThickness="0,0,0,1" Padding="0,12">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="2.2*"/>
-                                                <ColumnDefinition Width="1.2*"/>
-                                                <ColumnDefinition Width="1.2*"/>
-                                                <ColumnDefinition Width="1*"/>
-                                            </Grid.ColumnDefinitions>
-
-                                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" Foreground="#0F172A"/>
-                                                <TextBlock FontSize="12" Foreground="#94A3B8" Margin="0,2,0,0">
-                                                    <Run Text="{Binding Sku, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding UnitPriceText, Mode=OneWay}"/>
-                                                </TextBlock>
-                                            </StackPanel>
-
-                                            <TextBlock Grid.Column="1" Text="{Binding AvailabilityText}" FontSize="13" Foreground="#475569" VerticalAlignment="Center"/>
-
-                                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Button Content="-" Width="28" Height="28" Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1" Cursor="Hand"
-                                                        IsEnabled="{Binding CanReturn}"
-                                                        Style="{StaticResource RoundedButtonStyle}"
-                                                        Command="{Binding DataContext.DecreaseReturnQuantityCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                        CommandParameter="{Binding}"/>
-                                                <TextBlock Text="{Binding QuantityToReturn}" FontWeight="Bold" FontSize="14" Foreground="#0F172A"
-                                                           VerticalAlignment="Center" Margin="12,0"/>
-                                                <Button Content="+" Width="28" Height="28" Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1" Cursor="Hand"
-                                                        IsEnabled="{Binding CanReturn}"
-                                                        Style="{StaticResource RoundedButtonStyle}"
-                                                        Command="{Binding DataContext.IncreaseReturnQuantityCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                        CommandParameter="{Binding}"/>
-                                            </StackPanel>
-
-                                            <TextBlock Grid.Column="3" Text="{Binding ReturnLineTotalText}" FontWeight="Bold" FontSize="14" Foreground="#0F172A" VerticalAlignment="Center"/>
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
-                </Grid>
+            <Border Grid.Row="2" BorderBrush="{StaticResource AccentBrush}" BorderThickness="2" Padding="14,10" Margin="0,0,0,20"
+                    Visibility="{Binding HasStatusMessage, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
             </Border>
 
-            <Border Grid.Column="1" Background="White" CornerRadius="14" BorderBrush="#E2E8F0" BorderThickness="1" Padding="24" Margin="16,0,0,0">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+            <StackPanel Grid.Row="3" Margin="0,8,0,16" Visibility="{Binding HasSale, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="{Binding SaleHeaderText}" Style="{StaticResource SectionTitle}" FontSize="22"/>
+                <TextBlock Style="{StaticResource SubText}" FontSize="13" Margin="0,4,0,0">
+                    <Run Text="{Binding SaleDateText, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding SalePaymentText, Mode=OneWay}"/>
+                </TextBlock>
+            </StackPanel>
 
-                    <StackPanel Grid.Row="0">
-                        <TextBlock Text="Підсумок чека" FontSize="18" FontWeight="Bold" Foreground="#0F172A"/>
-                        <TextBlock Text="Після повернення товар знову стане «В наявності»" Foreground="#94A3B8" FontSize="12" Margin="0,4,0,0"/>
-                    </StackPanel>
+            <Grid Grid.Row="4" Margin="0,0,0,8" Visibility="{Binding HasSale, Converter={StaticResource BoolToVis}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2.2*"/>
+                    <ColumnDefinition Width="1.2*"/>
+                    <ColumnDefinition Width="1.2*"/>
+                    <ColumnDefinition Width="1*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="ТОВАР" Style="{StaticResource Caption}"/>
+                <TextBlock Grid.Column="1" Text="ДОСТУПНО" Style="{StaticResource Caption}"/>
+                <TextBlock Grid.Column="2" Text="ДО ПОВЕРНЕННЯ" Style="{StaticResource Caption}"/>
+                <TextBlock Grid.Column="3" Text="СУМА" Style="{StaticResource Caption}" HorizontalAlignment="Right"/>
+            </Grid>
 
-                    <StackPanel Grid.Row="1" Margin="0,20,0,0">
-                        <DockPanel Margin="0,0,0,10">
-                            <TextBlock DockPanel.Dock="Left" Text="Знижка по чеку" Foreground="#64748B" FontSize="13"/>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding SaleDiscountText}" Foreground="#0F172A" FontSize="14"/>
-                        </DockPanel>
-                        <DockPanel Margin="0,0,0,10">
-                            <TextBlock DockPanel.Dock="Left" Text="Сума чека" Foreground="#64748B" FontSize="13"/>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding SaleTotalText}" Foreground="#0F172A" FontWeight="SemiBold" FontSize="14"/>
-                        </DockPanel>
-                        <DockPanel Margin="0,0,0,16">
-                            <TextBlock DockPanel.Dock="Left" Text="Вже повернено" Foreground="#64748B" FontSize="13"/>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding RefundedTotalText}" Foreground="#059669" FontWeight="Bold" FontSize="15"/>
-                        </DockPanel>
-                        <Border Height="1" Background="#E2E8F0" Margin="0,0,0,16"/>
-                        <DockPanel Margin="0,0,0,8">
-                            <TextBlock DockPanel.Dock="Left" Text="Обрано штук" Foreground="#64748B" FontSize="13"/>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedReturnCount}" Foreground="#0F172A" FontWeight="SemiBold" FontSize="14"/>
-                        </DockPanel>
-                        <DockPanel>
-                            <TextBlock DockPanel.Dock="Left" Text="Орієнтовно до повернення" Foreground="#0F172A" FontWeight="Bold" FontSize="14"/>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedReturnSubtotalText}" Foreground="#0F172A" FontWeight="Bold" FontSize="16"/>
-                        </DockPanel>
-                    </StackPanel>
+            <Border Grid.Row="5" BorderBrush="{StaticResource PaperBrush}" BorderThickness="0,2,0,0"
+                    Visibility="{Binding HasSale, Converter={StaticResource BoolToVis}}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Items}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,14">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2.2*"/>
+                                            <ColumnDefinition Width="1.2*"/>
+                                            <ColumnDefinition Width="1.2*"/>
+                                            <ColumnDefinition Width="1*"/>
+                                        </Grid.ColumnDefinitions>
 
-                    <Button Grid.Row="3" Height="48" Background="#EF4444" BorderThickness="0" Cursor="Hand"
-                            Style="{StaticResource RoundedButtonStyle}" Command="{Binding ProcessReturnCommand}">
-                        <TextBlock Text="Оформити повернення" Foreground="White" FontWeight="SemiBold" FontSize="15"/>
-                    </Button>
-                </Grid>
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                                            <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="15" Foreground="{StaticResource PaperBrush}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock FontSize="12" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0">
+                                                <Run Text="{Binding Sku, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding UnitPriceText, Mode=OneWay}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <TextBlock Grid.Column="1" Text="{Binding AvailabilityText}" FontSize="13" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Content="−" Style="{StaticResource SquareButton}" Width="30" Height="30"
+                                                    IsEnabled="{Binding CanReturn}"
+                                                    Command="{Binding DataContext.DecreaseReturnQuantityCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"/>
+                                            <TextBlock Text="{Binding QuantityToReturn}" FontWeight="Bold" FontSize="14" Foreground="{StaticResource PaperBrush}"
+                                                       VerticalAlignment="Center" MinWidth="32" TextAlignment="Center"/>
+                                            <Button Content="+" Style="{StaticResource SquareButton}" Width="30" Height="30"
+                                                    IsEnabled="{Binding CanReturn}"
+                                                    Command="{Binding DataContext.IncreaseReturnQuantityCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"/>
+                                        </StackPanel>
+
+                                        <TextBlock Grid.Column="3" Text="{Binding ReturnLineTotalText}" FontFamily="{StaticResource DisplayFont}" FontWeight="Black" FontSize="15"
+                                                   Foreground="{StaticResource PaperBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
             </Border>
         </Grid>
+
+        <Border Grid.Column="1" Background="{StaticResource PanelBrush}">
+            <Grid Margin="28,28,28,24">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" BorderBrush="{StaticResource InkBrush}" BorderThickness="0,0,0,2" Padding="0,0,0,12" Margin="0,0,0,18">
+                    <StackPanel>
+                        <TextBlock Text="ПІДСУМОК" FontFamily="{StaticResource DisplayFont}" FontWeight="Black" FontSize="26" Foreground="{StaticResource InkBrush}"/>
+                        <TextBlock Text="Після повернення товар знову стане «В наявності»" FontSize="12" Foreground="{StaticResource PanelMutedBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Grid.Row="1" Visibility="{Binding HasSale, Converter={StaticResource BoolToVis}}">
+                    <DockPanel Margin="0,0,0,10">
+                        <TextBlock Text="Знижка по чеку" Style="{StaticResource PanelRowLabel}"/>
+                        <TextBlock Text="{Binding SaleDiscountText}" Style="{StaticResource PanelRowValue}"/>
+                    </DockPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <TextBlock Text="Сума чека" Style="{StaticResource PanelRowLabel}"/>
+                        <TextBlock Text="{Binding SaleTotalText}" Style="{StaticResource PanelRowValue}"/>
+                    </DockPanel>
+                    <DockPanel Margin="0,0,0,16">
+                        <TextBlock Text="Вже повернено" Style="{StaticResource PanelRowLabel}"/>
+                        <TextBlock Text="{Binding RefundedTotalText}" Style="{StaticResource PanelRowValue}"/>
+                    </DockPanel>
+                    <Border Height="2" Background="{StaticResource InkBrush}" Margin="0,0,0,16"/>
+                    <DockPanel Margin="0,0,0,12">
+                        <TextBlock Text="Обрано штук" Style="{StaticResource PanelRowLabel}"/>
+                        <TextBlock Text="{Binding SelectedReturnCount}" Style="{StaticResource PanelRowValue}"/>
+                    </DockPanel>
+                    <TextBlock Text="ДО ПОВЕРНЕННЯ" FontSize="12" FontWeight="Bold" Foreground="{StaticResource InkBrush}" Margin="0,8,0,0"/>
+                    <TextBlock Text="{Binding SelectedReturnSubtotalText}" FontFamily="{StaticResource DisplayFont}" FontWeight="Black" FontSize="34"
+                               Foreground="{StaticResource InkBrush}" HorizontalAlignment="Right" TextWrapping="Wrap"/>
+                </StackPanel>
+
+                <Button Grid.Row="3" Content="ОФОРМИТИ ПОВЕРНЕННЯ →" Command="{Binding ProcessReturnCommand}" Style="{StaticResource InkButton}"
+                        Visibility="{Binding HasSale, Converter={StaticResource BoolToVis}}"/>
+            </Grid>
+        </Border>
     </Grid>
 </UserControl>

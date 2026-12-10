@@ -2,394 +2,214 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:LogWindowUI.ViewModels"
-             Background="#F5F7FA">
+             FontFamily="{StaticResource BodyFont}"
+             Background="{StaticResource InkBrush}">
 
     <UserControl.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/Recources/Styles.xaml"/>
-            </ResourceDictionary.MergedDictionaries>
-            <BooleanToVisibilityConverter x:Key="BoolVis"/>
+        <BooleanToVisibilityConverter x:Key="BoolVis"/>
 
-            <Style x:Key="AnalyticsColumnHeaderStyle" TargetType="DataGridColumnHeader">
-                <Setter Property="Background" Value="#F8FAFC"/>
-                <Setter Property="Foreground" Value="#8B92A1"/>
-                <Setter Property="FontSize" Value="12"/>
-                <Setter Property="FontWeight" Value="SemiBold"/>
-                <Setter Property="Padding" Value="8,0"/>
-                <Setter Property="BorderBrush" Value="#E2E8F0"/>
-                <Setter Property="BorderThickness" Value="0,1,0,1"/>
-            </Style>
+        <Style x:Key="KpiLabel" TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
 
-            <Style x:Key="AnalyticsCellStyle" TargetType="DataGridCell">
-                <Setter Property="Padding" Value="8,0"/>
-                <Setter Property="BorderThickness" Value="0"/>
-                <Setter Property="Background" Value="Transparent"/>
-                <Setter Property="FontSize" Value="13"/>
-                <Setter Property="Foreground" Value="#1A1A1A"/>
-                <Setter Property="Template">
-                    <Setter.Value>
-                        <ControlTemplate TargetType="DataGridCell">
-                            <Border Background="{TemplateBinding Background}"
-                                    Padding="{TemplateBinding Padding}">
-                                <ContentPresenter VerticalAlignment="Center"/>
-                            </Border>
-                        </ControlTemplate>
-                    </Setter.Value>
-                </Setter>
-                <Style.Triggers>
-                    <Trigger Property="IsSelected" Value="True">
-                        <Setter Property="Background" Value="#EFF6FF"/>
-                        <Setter Property="Foreground" Value="#1A1A1A"/>
-                    </Trigger>
-                </Style.Triggers>
-            </Style>
+        <Style x:Key="KpiValue" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource DisplayFont}"/>
+            <Setter Property="FontWeight" Value="Black"/>
+            <Setter Property="FontSize" Value="26"/>
+            <Setter Property="Foreground" Value="{StaticResource PaperBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
 
-            <Style x:Key="AnalyticsRowStyle" TargetType="DataGridRow">
-                <Setter Property="Background" Value="White"/>
-                <Style.Triggers>
-                    <Trigger Property="IsSelected" Value="True">
-                        <Setter Property="Background" Value="#EFF6FF"/>
-                    </Trigger>
-                    <Trigger Property="IsMouseOver" Value="True">
-                        <Setter Property="Background" Value="#F8FAFC"/>
-                    </Trigger>
-                </Style.Triggers>
-            </Style>
-        </ResourceDictionary>
+        <Style x:Key="BlockTitle" TargetType="TextBlock" BasedOn="{StaticResource SectionTitle}">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
     </UserControl.Resources>
 
-    <Grid Margin="24">
+    <Grid Margin="40,28,40,24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Margin="0,0,0,16">
+        <Grid Grid.Row="0" Margin="0,0,0,24">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-
-            <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                <TextBlock Text="Аналітика" FontSize="26" FontWeight="Bold" Foreground="#1A1A1A"/>
-                <TextBlock Text="Показники продажів та фінансів магазину" FontSize="13" Foreground="#8B92A1"/>
+            <StackPanel>
+                <TextBlock Text="АНАЛІТИКА" Style="{StaticResource PageTitle}" FontSize="56"/>
+                <TextBlock Text="Показники продажів та фінансів магазину" Style="{StaticResource SubText}" Margin="0,6,0,0"/>
             </StackPanel>
-
-            <Button Grid.Column="1"
-                    Command="{Binding RefreshCommand}"
-                    Height="40" Width="130" FontSize="14" FontWeight="SemiBold"
-                    Background="White" Foreground="#2563EB"
-                    BorderBrush="#2563EB" BorderThickness="1"
-                    Cursor="Hand">
-                <Button.Template>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="6">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Button.Template>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Path Data="M21,12 A9,9 0 1 1 18.36,5.64 M21,4 V9 H16"
-                          Stroke="#2563EB" StrokeThickness="1.8"
-                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                          Width="14" Height="14" Stretch="Uniform"
-                          VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <TextBlock Text="Оновити" VerticalAlignment="Center"/>
-                </StackPanel>
-            </Button>
+            <Button Grid.Column="1" Content="↻ ОНОВИТИ" Command="{Binding RefreshCommand}"
+                    Style="{StaticResource GhostButton}" Padding="24,0" VerticalAlignment="Bottom"/>
         </Grid>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel>
 
-                <Border Background="#FEE2E2" BorderBrush="#EF4444" BorderThickness="1"
-                        CornerRadius="8" Padding="16,12" Margin="0,0,0,16"
+                <Border Background="{StaticResource WarnBrush}" Padding="16,12" Margin="0,0,0,16"
                         Visibility="{Binding IsLimitWarning, Converter={StaticResource BoolVis}}">
-                    <StackPanel Orientation="Horizontal">
-                        <Path Data="M12,3 L22,20 H2 Z M12,9 V13 M12,16.5 V17"
-                              Stroke="#DC2626" StrokeThickness="1.8"
-                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                              Width="18" Height="18" Stretch="Uniform"
-                              VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <TextBlock Text="Увага! Обіг наближається до річного ліміту ФОП або перевищив його!"
-                                   Foreground="#991B1B" FontSize="14" FontWeight="SemiBold"
-                                   VerticalAlignment="Center"/>
-                    </StackPanel>
+                    <TextBlock Text="УВАГА! ОБІГ НАБЛИЖАЄТЬСЯ ДО РІЧНОГО ЛІМІТУ ФОП АБО ПЕРЕВИЩИВ ЙОГО"
+                               Foreground="{StaticResource InkBrush}" FontSize="14" FontWeight="Bold" TextWrapping="Wrap"/>
                 </Border>
 
-                <Border Background="#FFF0F0" CornerRadius="8" Padding="16" Margin="0,0,0,16"
+                <Border Style="{StaticResource ErrorBox}" Margin="0,0,0,16"
                         Visibility="{Binding HasError, Converter={StaticResource BoolVis}}">
-                    <TextBlock Text="{Binding ErrorMessage}" Foreground="#C0392B" FontSize="14"
-                               TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource DangerTextBrush}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
                 </Border>
 
-                <Grid Margin="0,0,0,16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
+                <Border BorderBrush="{StaticResource PaperBrush}" BorderThickness="2" Margin="0,0,0,28">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
 
-                    <Border Grid.Column="0" Background="White" CornerRadius="10"
-                            BorderBrush="#E2E8F0" BorderThickness="1" Padding="16">
-                        <StackPanel>
-                            <Grid>
-                                <TextBlock Text="Виручка за місяць" FontSize="12" Foreground="#8B92A1"
-                                           VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                <Border Background="#EFF6FF" CornerRadius="8" Width="30" Height="30"
-                                        HorizontalAlignment="Right">
-                                    <Path Data="M3,7 C3,5.9 3.9,5 5,5 H19 C20.1,5 21,5.9 21,7 V17 C21,18.1 20.1,19 19,19 H5 C3.9,19 3,18.1 3,17 Z M16,12 H21"
-                                          Stroke="#2563EB" StrokeThickness="1.7"
-                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                          Width="15" Height="15" Stretch="Uniform"
-                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                            </Grid>
-                            <TextBlock Text="{Binding MonthRevenue, StringFormat={}{0:N2} ₴}"
-                                       FontSize="20" FontWeight="Bold" Foreground="#1A1A1A" Margin="0,8,0,0"/>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Grid.Column="2" Background="White" CornerRadius="10"
-                            BorderBrush="#E2E8F0" BorderThickness="1" Padding="16">
-                        <StackPanel>
-                            <Grid>
-                                <TextBlock Text="Чистий прибуток" FontSize="12" Foreground="#8B92A1"
-                                           VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                <Border Background="#EFF6FF" CornerRadius="8" Width="30" Height="30"
-                                        HorizontalAlignment="Right">
-                                    <Path Data="M3,17 L9,11 L13,15 L21,7 M15,7 H21 V13"
-                                          Stroke="#2563EB" StrokeThickness="1.7"
-                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                          Width="15" Height="15" Stretch="Uniform"
-                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                            </Grid>
-                            <TextBlock Text="{Binding MonthNetProfit, StringFormat={}{0:N2} ₴}"
-                                       FontSize="20" FontWeight="Bold" Margin="0,8,0,0">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Foreground" Value="#10B981"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsNetProfitNegative}" Value="True">
-                                                <Setter Property="Foreground" Value="#DC2626"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Grid.Column="4" Background="White" CornerRadius="10"
-                            BorderBrush="#E2E8F0" BorderThickness="1" Padding="16">
-                        <StackPanel>
-                            <Grid>
-                                <TextBlock Text="Кількість чеків" FontSize="12" Foreground="#8B92A1"
-                                           VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                <Border Background="#EFF6FF" CornerRadius="8" Width="30" Height="30"
-                                        HorizontalAlignment="Right">
-                                    <Path Data="M6,3 H18 V21 L15,19 L12,21 L9,19 L6,21 Z M9,8 H15 M9,12 H15"
-                                          Stroke="#2563EB" StrokeThickness="1.7"
-                                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                          Width="15" Height="15" Stretch="Uniform"
-                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                            </Grid>
-                            <TextBlock Text="{Binding MonthReceiptsCount}"
-                                       FontSize="20" FontWeight="Bold" Foreground="#1A1A1A" Margin="0,8,0,0"/>
-                        </StackPanel>
-                    </Border>
-
-                    <Border Grid.Column="6" Background="White" CornerRadius="10"
-                            BorderBrush="#E2E8F0" BorderThickness="1" Padding="16">
-                        <StackPanel>
-                            <Grid>
-                                <TextBlock Text="Середній чек" FontSize="12" Foreground="#8B92A1"
-                                           VerticalAlignment="Center" HorizontalAlignment="Left"/>
-                                <Border Background="#EFF6FF" CornerRadius="8" Width="30" Height="30"
-                                        HorizontalAlignment="Right">
-                                    <Path Data="M12,4 A8,8 0 1 0 12,20 A8,8 0 1 0 12,4 M12,8 A4,4 0 1 0 12,16 A4,4 0 1 0 12,8 M12,11 A1,1 0 1 0 12,13 A1,1 0 1 0 12,11"
-                                          Stroke="#2563EB" StrokeThickness="1.7"
-                                          Width="15" Height="15" Stretch="Uniform"
-                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                            </Grid>
-                            <TextBlock Text="{Binding MonthAverageReceipt, StringFormat={}{0:N2} ₴}"
-                                       FontSize="20" FontWeight="Bold" Foreground="#1A1A1A" Margin="0,8,0,0"/>
-                        </StackPanel>
-                    </Border>
-                </Grid>
-
-                <Border Background="White" CornerRadius="10" BorderBrush="#E2E8F0" BorderThickness="1"
-                        Padding="16" Margin="0,0,0,16">
-                    <StackPanel>
-                        <Grid Margin="0,0,0,8">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                <Path Data="M4,19 H20 M7,19 V13 M12,19 V8 M17,19 V5"
-                                      Stroke="#2563EB" StrokeThickness="1.8"
-                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                      Width="16" Height="16" Stretch="Uniform"
-                                      VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Text="Річний обіг та ліміт ФОП" FontSize="14" FontWeight="SemiBold"
-                                           Foreground="#1A1A1A" VerticalAlignment="Center"/>
+                        <Border Grid.Column="0" Padding="20,18">
+                            <StackPanel>
+                                <TextBlock Text="ВИРУЧКА ЗА МІСЯЦЬ" Style="{StaticResource KpiLabel}"/>
+                                <TextBlock Text="{Binding MonthRevenue, StringFormat={}{0:N0} ₴}" Style="{StaticResource KpiValue}"/>
                             </StackPanel>
-                            <TextBlock Text="{Binding LimitUsedPercent, StringFormat={}{0:N1}% використано}"
-                                       FontSize="13" FontWeight="SemiBold" Foreground="#2563EB"
-                                       HorizontalAlignment="Right" VerticalAlignment="Center"/>
-                        </Grid>
+                        </Border>
 
-                        <ProgressBar Height="10" Value="{Binding LimitUsedPercent, Mode=OneWay}"
-                                     Maximum="100" Margin="0,4,0,8" Foreground="#2563EB" Background="#E2E8F0">
-                            <ProgressBar.Template>
-                                <ControlTemplate TargetType="ProgressBar">
-                                    <Grid>
-                                        <Border x:Name="PART_Track"
-                                                Background="{TemplateBinding Background}"
-                                                CornerRadius="5"/>
-                                        <Decorator x:Name="PART_Indicator" HorizontalAlignment="Left">
-                                            <Border Background="{TemplateBinding Foreground}"
-                                                    CornerRadius="5"/>
-                                        </Decorator>
-                                    </Grid>
-                                </ControlTemplate>
-                            </ProgressBar.Template>
-                        </ProgressBar>
+                        <Border Grid.Column="1" Padding="20,18">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsNetProfitNegative}" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource DangerBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel>
+                                <TextBlock Text="ЧИСТИЙ ПРИБУТОК" Style="{StaticResource KpiLabel}" Foreground="{StaticResource InkBrush}"/>
+                                <TextBlock Text="{Binding MonthNetProfit, StringFormat={}{0:N0} ₴}" Style="{StaticResource KpiValue}" Foreground="{StaticResource InkBrush}"/>
+                            </StackPanel>
+                        </Border>
 
-                        <Grid>
-                            <TextBlock Text="{Binding YearTurnover, StringFormat={}Обіг за рік: {0:N2} ₴}"
-                                       FontSize="12" Foreground="#8B92A1" HorizontalAlignment="Left"/>
-                            <TextBlock Text="{Binding AnnualTurnoverLimit, StringFormat={}Ліміт: {0:N2} ₴}"
-                                       FontSize="12" Foreground="#8B92A1" HorizontalAlignment="Right"/>
-                        </Grid>
-                    </StackPanel>
+                        <Border Grid.Column="2" Padding="20,18" BorderBrush="{StaticResource PaperBrush}" BorderThickness="0,0,2,0">
+                            <StackPanel>
+                                <TextBlock Text="КІЛЬКІСТЬ ЧЕКІВ" Style="{StaticResource KpiLabel}"/>
+                                <TextBlock Text="{Binding MonthReceiptsCount}" Style="{StaticResource KpiValue}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="3" Padding="20,18">
+                            <StackPanel>
+                                <TextBlock Text="СЕРЕДНІЙ ЧЕК" Style="{StaticResource KpiLabel}"/>
+                                <TextBlock Text="{Binding MonthAverageReceipt, StringFormat={}{0:N0} ₴}" Style="{StaticResource KpiValue}"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
                 </Border>
 
-                <Grid Margin="0,0,0,16">
+                <StackPanel Margin="0,0,0,32">
+                    <Grid Margin="0,0,0,12">
+                        <TextBlock Text="РІЧНИЙ ОБІГ ТА ЛІМІТ ФОП" Style="{StaticResource SectionTitle}" FontSize="15" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding LimitUsedPercent, StringFormat={}{0:N1}% використано}"
+                                   FontSize="14" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <ProgressBar Height="16" Value="{Binding LimitUsedPercent, Mode=OneWay}" Maximum="100" Margin="0,0,0,10"
+                                 Foreground="{StaticResource AccentBrush}" Background="{StaticResource RaisedBrush}">
+                        <ProgressBar.Template>
+                            <ControlTemplate TargetType="ProgressBar">
+                                <Grid>
+                                    <Border x:Name="PART_Track" Background="{TemplateBinding Background}"/>
+                                    <Decorator x:Name="PART_Indicator" HorizontalAlignment="Left">
+                                        <Border Background="{TemplateBinding Foreground}"/>
+                                    </Decorator>
+                                </Grid>
+                            </ControlTemplate>
+                        </ProgressBar.Template>
+                    </ProgressBar>
+
+                    <Grid>
+                        <TextBlock Text="{Binding YearTurnover, StringFormat={}Обіг за рік: {0:N0} ₴}" FontSize="13" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Left"/>
+                        <TextBlock Text="{Binding AnnualTurnoverLimit, StringFormat={}Ліміт: {0:N0} ₴}" FontSize="13" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right"/>
+                    </Grid>
+                </StackPanel>
+
+                <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="28"/>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="28"/>
                         <ColumnDefinition Width="1.2*"/>
                     </Grid.ColumnDefinitions>
 
-                    <Border Grid.Column="0" Background="White" CornerRadius="10"
-                            BorderBrush="#E2E8F0" BorderThickness="1" Padding="14">
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <Path Data="M12,3 L14.8,8.7 L21,9.6 L16.5,14 L17.6,20.2 L12,17.2 L6.4,20.2 L7.5,14 L3,9.6 L9.2,8.7 Z"
-                                      Stroke="#2563EB" StrokeThickness="1.7" StrokeLineJoin="Round"
-                                      Width="15" Height="15" Stretch="Uniform"
-                                      VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Text="Топ брендів" FontSize="14" FontWeight="SemiBold"
-                                           Foreground="#1A1A1A" VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <DataGrid ItemsSource="{Binding TopBrands}" AutoGenerateColumns="False"
-                                      IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column"
-                                      GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0"
-                                      Background="White" BorderThickness="0" MaxHeight="260"
-                                      RowHeight="38" ColumnHeaderHeight="36"
-                                      ColumnHeaderStyle="{StaticResource AnalyticsColumnHeaderStyle}"
-                                      CellStyle="{StaticResource AnalyticsCellStyle}"
-                                      RowStyle="{StaticResource AnalyticsRowStyle}">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Бренд" Binding="{Binding Brand}" Width="*"/>
-                                    <DataGridTextColumn Header="Продано" Binding="{Binding ItemsSold, StringFormat={}{0} шт.}" Width="72"/>
-                                    <DataGridTextColumn Header="Виручка" Binding="{Binding Revenue, StringFormat={}{0:N0} ₴}" Width="85"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </StackPanel>
-                    </Border>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="ТОП БРЕНДІВ" Style="{StaticResource BlockTitle}"/>
+                        <DataGrid ItemsSource="{Binding TopBrands}" Style="{StaticResource DarkGrid}"
+                                  MaxHeight="300" RowHeight="40" ColumnHeaderHeight="36">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="БРЕНД" Binding="{Binding Brand}" Width="*"/>
+                                <DataGridTextColumn Header="ПРОДАНО" Binding="{Binding ItemsSold, StringFormat={}{0} шт.}" Width="80"/>
+                                <DataGridTextColumn Header="ВИРУЧКА" Binding="{Binding Revenue, StringFormat={}{0:N0} ₴}" Width="95"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
 
-                    <Border Grid.Column="2" Background="White" CornerRadius="10"
-                            BorderBrush="#E2E8F0" BorderThickness="1" Padding="14">
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <Path Data="M12,3 A9,9 0 1 0 12,21 A9,9 0 1 0 12,3 M12,7 V12 L15.5,14"
-                                      Stroke="#2563EB" StrokeThickness="1.7"
-                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                      Width="15" Height="15" Stretch="Uniform"
-                                      VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Text="Завислі товари (&gt;30 днів)" FontSize="14" FontWeight="SemiBold"
-                                           Foreground="#1A1A1A" VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <DataGrid ItemsSource="{Binding StaleProducts}" AutoGenerateColumns="False"
-                                      IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column"
-                                      GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0"
-                                      Background="White" BorderThickness="0" MaxHeight="260"
-                                      RowHeight="38" ColumnHeaderHeight="36"
-                                      ColumnHeaderStyle="{StaticResource AnalyticsColumnHeaderStyle}"
-                                      CellStyle="{StaticResource AnalyticsCellStyle}"
-                                      RowStyle="{StaticResource AnalyticsRowStyle}">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Товар" Binding="{Binding Title}" Width="*"/>
-                                    <DataGridTextColumn Header="Бренд" Binding="{Binding Brand}" Width="75"/>
-                                    <DataGridTextColumn Header="Днів" Binding="{Binding DaysInStock, StringFormat={}{0} дн.}" Width="60"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </StackPanel>
-                    </Border>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="ЗАВИСЛІ ТОВАРИ (&gt;30 ДНІВ)" Style="{StaticResource BlockTitle}"/>
+                        <DataGrid ItemsSource="{Binding StaleProducts}" Style="{StaticResource DarkGrid}"
+                                  MaxHeight="300" RowHeight="40" ColumnHeaderHeight="36">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ТОВАР" Binding="{Binding Title}" Width="*"/>
+                                <DataGridTextColumn Header="БРЕНД" Binding="{Binding Brand}" Width="80"/>
+                                <DataGridTemplateColumn Header="ДНІВ" Width="64">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding DaysInStock, StringFormat={}{0} дн.}" FontWeight="Bold"
+                                                       Foreground="{StaticResource WarnBrush}" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
 
-                    <Border Grid.Column="4" Background="White" CornerRadius="10"
-                            BorderBrush="#E2E8F0" BorderThickness="1" Padding="14">
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <Path Data="M9,5 H7 C5.9,5 5,5.9 5,7 V19 C5,20.1 5.9,21 7,21 H17 C18.1,21 19,20.1 19,19 V7 C19,5.9 18.1,5 17,5 H15 M9,3 H15 V7 H9 Z M9,12 H15 M9,16 H13"
-                                      Stroke="#2563EB" StrokeThickness="1.7"
-                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                      Width="15" Height="15" Stretch="Uniform"
-                                      VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Text="Останні операції" FontSize="14" FontWeight="SemiBold"
-                                           Foreground="#1A1A1A" VerticalAlignment="Center"/>
-                            </StackPanel>
-                            <DataGrid ItemsSource="{Binding RecentOperations}" AutoGenerateColumns="False"
-                                      IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column"
-                                      GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0"
-                                      Background="White" BorderThickness="0" MaxHeight="260"
-                                      RowHeight="38" ColumnHeaderHeight="36"
-                                      ColumnHeaderStyle="{StaticResource AnalyticsColumnHeaderStyle}"
-                                      CellStyle="{StaticResource AnalyticsCellStyle}"
-                                      RowStyle="{StaticResource AnalyticsRowStyle}">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Чек" Binding="{Binding Number, StringFormat={}#{0}}" Width="55"/>
-                                    <DataGridTextColumn Header="Час" Binding="{Binding CreatedAt, StringFormat={}{0:dd.MM HH:mm}}" Width="90"/>
-                                    <DataGridTextColumn Header="Сума" Binding="{Binding Total, StringFormat={}{0:N0} ₴}" Width="75"/>
-                                    <DataGridTemplateColumn Header="Оплата" Width="*">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <TextBlock Text="Картка" VerticalAlignment="Center">
-                                                        <TextBlock.Style>
-                                                            <Style TargetType="TextBlock">
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding PaymentMethod}" Value="Cash">
-                                                                        <Setter Property="Text" Value="Готівка"/>
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </TextBlock.Style>
-                                                    </TextBlock>
-                                                    <Border Visibility="{Binding HasReturns, Converter={StaticResource BoolVis}}"
-                                                            Background="#FEE2E2" CornerRadius="4" Padding="4,1" Margin="6,0,0,0">
-                                                        <TextBlock Text="Повернення" Foreground="#991B1B" FontSize="10"/>
-                                                    </Border>
-                                                </StackPanel>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </StackPanel>
-                    </Border>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="ОСТАННІ ОПЕРАЦІЇ" Style="{StaticResource BlockTitle}"/>
+                        <DataGrid ItemsSource="{Binding RecentOperations}" Style="{StaticResource DarkGrid}"
+                                  MaxHeight="300" RowHeight="40" ColumnHeaderHeight="36">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ЧЕК" Binding="{Binding Number, StringFormat={}#{0}}" Width="55"/>
+                                <DataGridTextColumn Header="ЧАС" Binding="{Binding CreatedAt, StringFormat={}{0:dd.MM HH:mm}}" Width="95"/>
+                                <DataGridTextColumn Header="СУМА" Binding="{Binding Total, StringFormat={}{0:N0} ₴}" Width="80"/>
+                                <DataGridTemplateColumn Header="ОПЛАТА" Width="*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock Text="Картка" VerticalAlignment="Center">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding PaymentMethod}" Value="Cash">
+                                                                    <Setter Property="Text" Value="Готівка"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <Border Visibility="{Binding HasReturns, Converter={StaticResource BoolVis}}"
+                                                        Background="{StaticResource WarnBrush}" Padding="6,2" Margin="8,0,0,0">
+                                                    <TextBlock Text="ПОВЕРНЕННЯ" Foreground="{StaticResource InkBrush}" FontSize="10" FontWeight="Bold"/>
+                                                </Border>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
                 </Grid>
 
             </StackPanel>
