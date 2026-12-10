@@ -70,9 +70,10 @@ LogWindowUI (WPF, MVVM)  --HTTP + JWT-->  GoatStore.API.Server (ASP.NET Core Min
 ## Стек
 
 * C#, .NET 8, ASP.NET Core Minimal API, WPF (MVVM).
+* Вебклієнт: React 19, TypeScript, Vite, react-router.
 * PostgreSQL (Supabase), Entity Framework Core 8 + Npgsql.
 * JWT, BCrypt, Serilog.
-* xUnit, coverlet, GitHub Actions.
+* xUnit, coverlet, vitest + Testing Library, GitHub Actions.
 
 ## Як запустити проєкт на своєму комп'ютері
 
@@ -163,6 +164,16 @@ dotnet run --project LogWindowUI/LogWindowUI
 
 Відкриється вікно входу GoatStore.
 
+**Вебклієнт (з телефона чи браузера) замість WPF:** потрібен Node.js 22. У другому вікні PowerShell:
+
+```powershell
+cd GoatStore.API/frontend
+npm install
+npm run dev
+```
+
+Відкрийте `http://localhost:5173` і увійдіть тим самим акаунтом або зареєструйтеся (створити магазин чи приєднатися до наявного за секретним кодом). Вебклієнт уміє склад (пошук, картка речі) і онлайн-замовлення: створення з бронюванням, список за статусом, зміна статусу з номером накладної.
+
 **Через Visual Studio замість кроків 5-6:** відкрийте `GoatStore.DataAccess.slnx` → правий клік на рішенні → **Configure Startup Projects** → **Multiple startup projects** → **Start** для `GoatStore.API.Server` і `LogWindowUI` → F5.
 
 ### Крок 7. Перший вхід і що спробувати
@@ -222,7 +233,9 @@ dotnet test GoatStore.DataAccess.slnx
 dotnet test GoatStore.DataAccess.slnx --collect:"XPlat Code Coverage" --settings coverage.runsettings
 ```
 
-GitHub Actions збирає рішення й запускає всі тести на кожен push і Pull Request у `main`. Результати фінального тестування: [`documents/Результати-тестування.md`](documents/Результати-тестування.md), чекліст ручної перевірки: [`documents/Чекліст-тестування.md`](documents/Чекліст-тестування.md).
+Тести вебклієнта: `npm test` у папці `GoatStore.API/frontend`.
+
+GitHub Actions збирає рішення й запускає всі тести (і lint, тести й збірку вебклієнта) на кожен push і Pull Request у `main`. Результати фінального тестування: [`documents/Результати-тестування.md`](documents/Результати-тестування.md), чекліст ручної перевірки: [`documents/Чекліст-тестування.md`](documents/Чекліст-тестування.md).
 
 ## Відомі обмеження версії 1.0
 
